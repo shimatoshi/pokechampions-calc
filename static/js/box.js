@@ -1,13 +1,21 @@
-// Pokemon Champions Calculator - Box Page
+// BOX: 育成済みの個体の保管庫 (編成に入れた個体は自動でここに登録される)
 import {
   DATA, ja, esc, spriteImg, typeBadge, showdownHTML,
 } from './data.js';
-import { atkState, currentTeam, makePokemonState, generateUid, markDirty } from './state.js';
+import { makePokemonState, generateUid } from './state.js';
 import { teamsUsingUid } from './box-sync.js';
 import { DB } from './db.js';
 import { DMG } from './damage.js';
-import { selectPokemon, initCalcPage } from './calc.js';
-import { switchPage, showToast, restoreStateToUI, buildMiniEditor, openEditorModal, showPokemonDetailModal } from './ui.js';
+import { showToast, buildMiniEditor, openEditorModal, showPokemonDetailModal } from './ui.js';
+import { addToCurrentTeam, ensureCurrentTeam } from './team-store.js';
+
+async function toTeam(b) {
+  await ensureCurrentTeam();
+  const copy = JSON.parse(JSON.stringify(b));
+  delete copy.id; delete copy.savedCalcs; delete copy.notes; // 個体メモはBOX側が正
+  const err = addToCurrentTeam(copy);
+  showToast(err || `${ja('pokemon', b.name)} を編成に追加`);
+}
 
 // 表示モード: 'list' | 'grid' (実際のゲームのボックス風 6列×5行)
 const BOX_VIEW_KEY = 'pokechamp_box_view';
@@ -18,30 +26,31 @@ export async function renderBoxPage() {
   try { view = localStorage.getItem(BOX_VIEW_KEY) || 'list'; } catch (_) {}
   const page = document.getElementById('page-box');
   page.innerHTML = `
-    <div class="card">
-      <div class="row" style="align-items:center;gap:4px;flex-wrap:wrap">
-        <h3 style="flex:1;margin:0">BOX (${boxAll.length}匹)</h3>
-        <button class="btn btn-sm btn-outline" id="box-view-toggle">${view === 'grid' ? '📃 リスト' : '🗃 グリッド'}</button>
-        <button class="btn btn-sm" id="box-add-new" style="background:var(--accent2)">＋追加</button>
+    <header class="page-head">
+      <div>
+        <h1 class="page-title">BOX</h1>
+        <p class="page-sub">${boxAll.length}匹 ・ 編成に入れた個体は自動で登録されます</p>
       </div>
-      <details class="data-tools">
-        <summary>データの共有・バックアップ</summary>
-        <div class="tool-actions">
-          <button class="btn btn-sm btn-outline" id="box-export">エクスポート</button>
-          <button class="btn btn-sm btn-outline" id="box-import">インポート</button>
-          <input type="file" id="box-import-file" accept=".json" class="hidden">
-        </div>
-        <p class="tool-hint">みんなの共有データ</p>
-        <div class="tool-actions">
-          <button class="btn btn-sm btn-outline" id="box-publish">📤 サーバーへ公開</button>
-          <button class="btn btn-sm btn-outline" id="box-fetch">📥 サーバーから取得</button>
-        </div>
-      </details>
-    </div>
+      <button type="button" class="btn btn-sm btn-outline" id="box-view-toggle">${view === 'grid' ? 'リスト表示' : 'ボックス表示'}</button>
+      <button type="button" class="btn btn-sm" id="box-add-new">+ 追加</button>
+    </header>
     <div id="box-list">
-      ${boxAll.length === 0 ? '<div class="card"><p class="empty-state">BOXは空です。上の「＋追加」からポケモンを登録できます</p></div>' : ''}
-      ${view === 'grid' ? renderBoxGrid(boxAll) : boxAll.map(b => renderBoxSlot(b)).join('')}
+      ${boxAll.length === 0 ? '<div class="empty-hero"><p>BOXは空です</p><p class="hint">「+ 追加」で個体を登録するか、編成に入れたポケモンが自動で入ります</p></div>' : ''}
+      ${view === 'grid' ? renderBoxGrid(boxAll) : `<div class="box-list">${boxAll.map(b => renderBoxSlot(b)).join('')}</div>`}
     </div>
+    <details class="panel data-tools">
+      <summary>バックアップ・共有</summary>
+      <div class="tool-actions">
+        <button type="button" class="btn btn-sm btn-outline" id="box-export">書き出す</button>
+        <button type="button" class="btn btn-sm btn-outline" id="box-import">読み込む</button>
+        <input type="file" id="box-import-file" accept=".json" class="hidden">
+      </div>
+      <p class="hint">みんなの共有データ</p>
+      <div class="tool-actions">
+        <button type="button" class="btn btn-sm btn-outline" id="box-publish">サーバーへ公開</button>
+        <button type="button" class="btn btn-sm btn-outline" id="box-fetch">サーバーから取得</button>
+      </div>
+    </details>
   `;
 
   document.getElementById('box-view-toggle').addEventListener('click', () => {
@@ -62,17 +71,7 @@ export async function renderBoxPage() {
         if (!b) return;
         showPokemonDetailModal(b, null, [
           { label: '✏ 編集', handler: (p, close) => { close(); openBoxEditor(b); } },
-          {
-            label: '⚔ ダメ計へ',
-            handler: (p, close) => {
-              close();
-              Object.assign(atkState, JSON.parse(JSON.stringify(b)));
-              switchPage('calc');
-              initCalcPage();
-              selectPokemon('atk', atkState.name);
-              restoreStateToUI('atk', atkState);
-            },
-          },
+          { label: '＋ 編成に入れる', handler: (p, close) => { close(); toTeam(b); } },
         ]);
       });
     });
@@ -81,11 +80,6 @@ export async function renderBoxPage() {
 
   page.querySelectorAll('.box-entry').forEach(entry => {
     const id = parseInt(entry.dataset.id);
-    entry.querySelector('.box-detail-toggle')?.addEventListener('click', e => {
-      e.stopPropagation();
-      const detail = entry.querySelector('.box-detail');
-      detail?.classList.toggle('hidden');
-    });
     // メガ前後の実数値切替タブ
     entry.querySelectorAll('.box-forme-tab').forEach(tab => {
       tab.addEventListener('click', e => {
@@ -118,33 +112,7 @@ export async function renderBoxPage() {
     entry.querySelector('.box-to-team')?.addEventListener('click', e => {
       e.stopPropagation();
       const b = boxAll.find(x => x.id === id);
-      if (!b) return;
-      if (currentTeam.members.length >= 6) { showToast('チームは6匹まで'); return; }
-      if (b.uid && currentTeam.members.some(m => m.uid === b.uid)) { showToast('同じ個体が既にチームにいます'); return; }
-      currentTeam.members.push(JSON.parse(JSON.stringify(b)));
-      markDirty('team');
-      showToast(`${ja('pokemon', b.name)} をチームに追加`);
-    });
-    entry.querySelector('.box-to-calc')?.addEventListener('click', e => {
-      e.stopPropagation();
-      const b = boxAll.find(x => x.id === id);
-      if (!b) return;
-      Object.assign(atkState, JSON.parse(JSON.stringify(b)));
-      switchPage('calc');
-      initCalcPage();
-      selectPokemon('atk', atkState.name);
-      restoreStateToUI('atk', atkState);
-    });
-    entry.querySelectorAll('.calc-del').forEach(btn => {
-      btn.addEventListener('click', async e => {
-        e.stopPropagation();
-        const ci = parseInt(btn.dataset.ci);
-        const b = await DB.get('box', id);
-        if (!b || !b.savedCalcs) return;
-        b.savedCalcs.splice(ci, 1);
-        await DB.put('box', b);
-        renderBoxPage();
-      });
+      if (b) toTeam(b);
     });
     const notesEl = entry.querySelector('.box-notes');
     if (notesEl) {
@@ -205,49 +173,27 @@ function renderStatLine(b) {
 function renderBoxSlot(b) {
   const p = DATA.pokemon[b.name];
   const types = p ? p.types.map(t => typeBadge(t)).join('') : '';
-  const calcs = b.savedCalcs || [];
-
+  const firstLine = (b.notes || '').split('\n')[0];
   return `
-    <div class="box-entry card" data-id="${b.id}" style="padding:6px">
-      <div style="display:flex;align-items:flex-start;gap:6px">
-        ${spriteImg(b.name, 40)}
-        <div class="u-flex1 u-minw0">
-          ${b.nickname ? `<div style="font-size:.95rem;font-weight:700;color:var(--accent);line-height:1.2">${esc(b.nickname)}</div>` : ''}
-          ${b.uid ? `<div style="font-size:.72rem;color:var(--fg2);font-family:monospace">ID: ${esc(b.uid.slice(0,8))}</div>` : ''}
-          ${showdownHTML(b)}
-          ${renderStatLine(b)}
+    <article class="box-entry" data-id="${b.id}">
+      <div class="member-head">
+        ${spriteImg(b.name, 48)}
+        <div class="member-id">
+          <div class="member-name">${esc(b.nickname || ja('pokemon', b.name))}</div>
+          <div>${types}${b.item ? ` <span class="member-item">${esc(ja('items', b.item))}</span>` : ''}</div>
         </div>
-        <div style="display:flex;flex-direction:column;gap:2px">
-          <button class="btn btn-sm box-to-calc u-chip">ダメ計</button>
-          <button class="btn btn-sm btn-outline box-edit u-chip">編集</button>
-          <button class="btn btn-sm btn-outline box-to-team u-chip">チーム</button>
-        </div>
+        <button type="button" class="btn btn-sm btn-outline box-to-team">編成へ</button>
+        <button type="button" class="btn btn-sm btn-outline box-edit">編集</button>
       </div>
-      ${calcs.length > 0 ? `
-        <div class="u-mt4">
-          <button class="btn btn-sm btn-outline box-detail-toggle" style="font-size:.72rem;width:100%;padding:2px">ダメ計結果 (${calcs.length}件)</button>
-          <div class="box-detail hidden u-mt4">
-            ${calcs.map((c, ci) => {
-              const icon = c.dir === 'def' ? '🛡' : '⚔';
-              const label = c.dir === 'def'
-                ? `${ja('pokemon', c.vs)}の${ja('moves', c.move)}→自分`
-                : `自分の${ja('moves', c.move)}→${ja('pokemon', c.vs)}`;
-              return `
-              <div style="font-size:.7rem;padding:2px 0;display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--bg3)">
-                <span class="u-flex1">${icon} ${esc(label)} ${esc(c.range)} <strong>${esc(c.ko)}</strong> ${esc(c.detail)}</span>
-                <button class="btn btn-sm btn-danger calc-del" data-ci="${ci}" style="font-size:.72rem;padding:1px 4px">×</button>
-              </div>`;
-            }).join('')}
-          </div>
-        </div>` : ''}
-      <div class="u-mt4">
-        <label style="display:block;font-size:.72rem;color:var(--fg2);margin-bottom:2px">📝 メモ（調整意図・立ち回り・対面の判断など）</label>
-        <textarea class="box-notes" data-id="${b.id}" rows="5" placeholder="例: HB特化で○○の△△確定耐え。先発から起点作り。○○には引く。" style="width:100%;background:var(--bg);color:var(--fg);border:1px solid var(--bg3);border-radius:4px;padding:8px;font-size:.85rem;line-height:1.5;resize:vertical;min-height:5em">${esc(b.notes||'')}</textarea>
-      </div>
-      <div style="display:flex;justify-content:flex-end;margin-top:2px">
-        <button class="btn btn-sm btn-danger box-del u-chip">削除</button>
-      </div>
-    </div>`;
+      <details class="member-build">
+        <summary>${firstLine ? esc(firstLine) : '型・メモ'}</summary>
+        ${showdownHTML(b)}
+        ${renderStatLine(b)}
+        <label class="member-label" for="box-notes-${b.id}">個体の説明</label>
+        <textarea id="box-notes-${b.id}" class="box-notes" data-id="${b.id}" rows="3" placeholder="例: HB特化。A特化ガブリアスの地震を確定耐え">${esc(b.notes || '')}</textarea>
+        <div class="row-end"><button type="button" class="btn btn-sm btn-danger box-del">削除</button></div>
+      </details>
+    </article>`;
 }
 
 // ===== BOX EDITOR MODAL (共通エディタ buildMiniEditor を使用) =====
@@ -333,7 +279,7 @@ function openPublishModal() {
     <div class="card" style="margin-top:20px">
       <h3 style="margin:0 0 8px">📤 サーバーへ公開</h3>
       <p style="font-size:.7rem;color:var(--fg2);margin:0 0 10px">
-        現在のBOX・編成・脅威・記録をまとめて公開します。公開先は誰でも閲覧・取得できます。
+        現在のBOX・編成・仮想敵をまとめて公開します。公開先は誰でも閲覧・取得できます。
       </p>
       <label style="display:block;font-size:.7rem;color:var(--fg2);margin-bottom:2px">タイトル（必須・80字まで）</label>
       <input id="pub-title" maxlength="80" placeholder="例: 〇〇杯 上位構築まとめ"

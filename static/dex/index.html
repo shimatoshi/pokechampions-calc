@@ -361,8 +361,7 @@ function openModal(p,hlMoves){
   const actions=EMB?'<div class="dexadd">'
     +'<button data-dest="box">＋BOX</button>'
     +'<button data-dest="team">＋編成</button>'
-    +'<button data-dest="atk">ダメ計 攻</button>'
-    +'<button data-dest="def">ダメ計 防</button>'
+    +'<button data-dest="threat">＋仮想敵</button>'
     +'</div>':'';
 
   m.innerHTML='<button class="cl" onclick="closeModal()">&times;</button>'+img
@@ -390,13 +389,11 @@ function openModal(p,hlMoves){
     });
   });
 
-  // BOX/編成/ダメ計への追加ボタン: 親アプリへ種族名をpostMessage
+  // BOX/編成/仮想敵への追加ボタン: 親アプリへ種族名をpostMessage
   if(EMB){
     m.querySelectorAll('.dexadd button').forEach(btn=>{
       btn.addEventListener('click',()=>{
         window.parent.postMessage({type:'dex-add',name:p.name_en,dest:btn.dataset.dest},location.origin);
-        const dest=btn.dataset.dest;
-        if(dest==='atk'||dest==='def'){ closeModal(); return; } // ダメ計は親が図鑑を閉じる
         const t=btn.textContent; btn.textContent='✓ 追加'; btn.disabled=true;
         setTimeout(()=>{ btn.textContent=t; btn.disabled=false; },900);
       });

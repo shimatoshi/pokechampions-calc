@@ -1,500 +1,386 @@
-// Pokemon Champions Calculator - Team & Threats Page
-import {
-  DATA, ja, esc, spriteImg, typeBadge,
-  showdownHTML, teamToShowdownText,
-} from './data.js';
-import {
-  atkState, defState, makePokemonState, generateUid,
-  currentTeam, setCurrentTeam, markDirty,
-} from './state.js';
+// 編成ページ: 編成の一覧と詳細 (メンバー / 役割 / メモ)
+import { DATA, ja, esc, spriteImg, typeBadge, showdownHTML, teamToShowdownText } from './data.js';
+import { makePokemonState, currentTeam, setCurrentTeam } from './state.js';
 import { DB } from './db.js';
 import { buildKey, syncMembersToBox } from './box-sync.js';
 import { openShowdownImport } from './showdown-import.js';
-import { selectPokemon, initCalcPage } from './calc.js';
-import { restoreStateToUI, showToast, switchPage, buildMiniEditor } from './ui.js';
+import { showToast, buildMiniEditor, openEditorModal } from './ui.js';
+import { openDexPicker } from './dex-picker.js';
+import { persistCurrentTeam, syncCurrentTeamToBox, openTeam } from './team-store.js';
+import { loadThreats, threatName, threatIcon } from './threat-data.js';
+import { renderRoleBoard, wireRoleBoard, coverage, renderTypeChart, openSheet } from './roles.js';
+
 let teamView = 'list';
+let tab = 'members';
+let roleFilter = 'all';
 
 export function initTeamPage() { renderTeamList(); }
+export async function renderTeamPage() {
+  if (teamView === 'detail') return renderTeamDetail();
+  return renderTeamList();
+}
 
+const page = () => document.getElementById('page-team');
+
+// ===== 一覧 =====
 async function renderTeamList() {
   teamView = 'list';
-  const teams = await DB.getAll('teams');
-  const threats = await DB.getAll('threats');
-  const page = document.getElementById('page-team');
-  page.innerHTML = `
-    <div class="card">
-      <div class="row" style="align-items:center;gap:4px">
-        <h3 style="flex:1;margin:0">チーム一覧</h3>
-        <button class="btn btn-sm" id="tl-new">+ 自分</button>
-        <button class="btn btn-sm" id="tl-new-opp">+ 相手</button>
-        <button class="btn btn-sm btn-outline" id="tl-random">🎲 抽選</button>
-        <button class="btn btn-sm btn-outline" id="tl-import">インポート</button>
-        <button class="btn btn-sm btn-outline" id="tl-sync" title="保存済みの全チームのポケモンをBOXに登録・紐付けします">BOX同期</button>
-        <input type="file" id="tl-import-file" accept=".json" class="hidden">
+  const teams = (await DB.getAll('teams')).reverse();
+  const { list } = await loadThreats();
+  const threats = list.filter(t => !t.hidden);
+  const el = page();
+  el.innerHTML = `
+    <header class="page-head">
+      <div>
+        <h1 class="page-title">編成</h1>
+        <p class="page-sub">${teams.length ? `${teams.length}件` : '6匹を組んで、仮想敵ごとに役割を決めていきます'}</p>
       </div>
-    </div>
-    <div id="team-rows">
-      ${teams.length === 0 ? '<div class="card"><p class="empty-state">チームがありません。「+ 自分」「+ 相手」で作成できます</p></div>' : ''}
-      ${renderTeamGroup('自分のチーム', [...teams].reverse().filter(t => t.kind !== 'opponent'))}
-      ${renderTeamGroup('相手チーム', [...teams].reverse().filter(t => t.kind === 'opponent'))}
-    </div>
-    <div class="card mt">
-      <h3>対策表（仮想敵）</h3>
-      <div id="threat-list">
-        ${threats.length === 0 ? '<div style="font-size:.8rem;color:var(--fg2)">仮想敵が未登録です</div>' : ''}
-        ${threats.map(t => renderThreatSlot(t)).join('')}
-      </div>
-      <button class="btn btn-outline mt u-w100" id="threat-add">+ 仮想敵を追加</button>
-      <div id="threat-editor" class="hidden"></div>
-    </div>
-    <div id="team-load-modal" class="hidden"></div>
-  `;
+      <button type="button" class="btn btn-sm" id="tl-new">+ 新しい編成</button>
+    </header>
+    ${teams.length ? `<ul class="team-list">${teams.map(t => {
+      const cov = coverage(threats, t).covered.size;
+      return `
+        <li class="team-card" data-id="${t.id}">
+          <button type="button" class="team-card-open">
+            <span class="team-card-name">${esc(t.name)}${t.kind === 'opponent' ? ' <span class="pill">相手</span>' : ''}</span>
+            <span class="team-card-sprites">${[0, 1, 2, 3, 4, 5].map(i => t.members[i] ? spriteImg(t.members[i].name, 40) : '<span class="slot-empty"></span>').join('')}</span>
+            ${threats.length && t.members.length ? `<span class="team-card-cov"><span class="meter-bar sm"><span style="width:${cov / threats.length * 100}%"></span></span>仮想敵 ${cov}/${threats.length}</span>` : ''}
+          </button>
+          <button type="button" class="icon-btn tl-menu" aria-label="${esc(t.name)}のメニュー">⋯</button>
+        </li>`;
+    }).join('')}</ul>` : `
+      <div class="empty-hero">
+        <p>まだ編成がありません</p>
+        <button type="button" class="btn" id="tl-new2">最初の編成を作る</button>
+      </div>`}
+    <div class="list-tools">
+      <button type="button" class="link-btn" id="tl-import">JSONから読み込む</button>
+      <input type="file" id="tl-import-file" accept=".json" class="hidden">
+    </div>`;
 
-  document.getElementById('tl-new').addEventListener('click', () => {
-    setCurrentTeam({ id: null, name: '新チーム', kind: 'mine', members: [], notes: '' });
+  const create = () => {
+    setCurrentTeam({ id: null, name: '新しい編成', kind: 'mine', members: [], notes: '' });
+    tab = 'members';
     renderTeamDetail();
-  });
-  document.getElementById('tl-new-opp').addEventListener('click', () => {
-    setCurrentTeam({ id: null, name: '相手チーム', kind: 'opponent', members: [], notes: '' });
-    renderTeamDetail();
-  });
-  document.getElementById('tl-random').addEventListener('click', () => {
-    setCurrentTeam(generateRandomTeam());
-    renderTeamDetail();
-    showToast('6匹を抽選しました（保存するまで未確定）');
-  });
-  document.getElementById('tl-sync').addEventListener('click', async () => {
-    let added = 0;
-    for (const t of teams) {
-      const r = await syncMembersToBox(t.members || []);
-      added += r.added;
-      await DB.put('teams', t);
-    }
-    showToast(added ? `BOXに${added}匹を追加しました` : 'すべてBOXに登録済みです');
-    renderTeamList();
-  });
-  document.getElementById('tl-import').addEventListener('click', () => document.getElementById('tl-import-file').click());
-  document.getElementById('tl-import-file').addEventListener('change', async e => {
+  };
+  el.querySelector('#tl-new').addEventListener('click', create);
+  el.querySelector('#tl-new2')?.addEventListener('click', create);
+  el.querySelector('#tl-import').addEventListener('click', () => el.querySelector('#tl-import-file').click());
+  el.querySelector('#tl-import-file').addEventListener('change', async e => {
     const file = e.target.files[0];
     if (!file) return;
     try {
       const data = JSON.parse(await file.text());
-      if (data.name && data.members) {
-        delete data.id;
-        await syncMembersToBox(data.members);
-        await DB.add('teams', data);
-        showToast(`チーム「${data.name}」をインポート`);
-        renderTeamList();
-      } else { showToast('無効なチームデータ'); }
-    } catch (err) { showToast('読込失敗: ' + err.message); }
+      if (!data.name || !Array.isArray(data.members)) throw new Error('編成データではありません');
+      delete data.id;
+      await syncMembersToBox(data.members);
+      await DB.add('teams', data);
+      showToast(`「${data.name}」を読み込みました`);
+      renderTeamList();
+    } catch (err) { showToast('読み込み失敗: ' + err.message, 'error'); }
     e.target.value = '';
   });
-  document.getElementById('threat-add')?.addEventListener('click', () => openThreatEditor());
 
-  page.querySelectorAll('.team-row').forEach(row => {
-    const id = parseInt(row.dataset.id);
-    row.querySelector('.tr-del')?.addEventListener('click', async e => {
-      e.stopPropagation();
-      await DB.del('teams', id);
-      renderTeamList();
+  el.querySelectorAll('.team-card').forEach(card => {
+    const id = parseInt(card.dataset.id);
+    card.querySelector('.team-card-open').addEventListener('click', async () => {
+      await openTeam(id);
+      tab = 'members';
+      renderTeamDetail();
     });
-    row.querySelector('.tr-export')?.addEventListener('click', async e => {
-      e.stopPropagation();
-      const team = await DB.get('teams', id);
-      const blob = new Blob([JSON.stringify(team, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
+    card.querySelector('.tl-menu').addEventListener('click', () => openTeamMenu(teams.find(t => t.id === id)));
+  });
+}
+
+function openTeamMenu(team) {
+  const { body, close } = openSheet(team.name);
+  body.innerHTML = `
+    <div class="menu-list">
+      <button type="button" class="menu-item" data-act="dup">複製する</button>
+      <button type="button" class="menu-item" data-act="export">JSONで書き出す</button>
+      <button type="button" class="menu-item danger" data-act="del">削除する</button>
+    </div>`;
+  body.addEventListener('click', async e => {
+    const act = e.target.closest('[data-act]')?.dataset.act;
+    if (!act) return;
+    if (act === 'dup') {
+      const copy = JSON.parse(JSON.stringify(team));
+      delete copy.id; copy.name = `${team.name} のコピー`; copy.updatedAt = Date.now();
+      await DB.add('teams', copy);
+      showToast('複製しました');
+    } else if (act === 'export') {
+      const url = URL.createObjectURL(new Blob([JSON.stringify(team, null, 2)], { type: 'application/json' }));
       const a = document.createElement('a');
       a.href = url; a.download = `team_${team.name}.json`; a.click();
       URL.revokeObjectURL(url);
-      showToast('エクスポート');
-    });
-    row.addEventListener('click', async () => {
-      const team = await DB.get('teams', id);
-      setCurrentTeam({ id: team.id, name: team.name, kind: team.kind || 'mine', members: team.members, notes: team.notes || '' });
-      renderTeamDetail();
-    });
-  });
-
-  page.querySelectorAll('.threat-slot').forEach(slot => {
-    const id = parseInt(slot.dataset.id);
-    slot.querySelector('.threat-edit')?.addEventListener('click', e => {
-      e.stopPropagation();
-      const t = threats.find(x => x.id === id);
-      if (t) openThreatEditor(t);
-    });
-    slot.querySelector('.threat-del')?.addEventListener('click', async e => {
-      e.stopPropagation();
-      await DB.del('threats', id);
-      renderTeamList();
-    });
-    slot.addEventListener('click', () => {
-      const t = threats.find(x => x.id === id);
-      if (!t) return;
-      Object.assign(defState, JSON.parse(JSON.stringify(t)));
-      switchPage('calc');
-      initCalcPage();
-      if (atkState.name) { selectPokemon('atk', atkState.name); restoreStateToUI('atk', atkState); }
-      selectPokemon('def', defState.name);
-      restoreStateToUI('def', defState);
-    });
+    } else if (act === 'del') {
+      if (!confirm(`「${team.name}」を削除しますか？`)) return;
+      await DB.del('teams', team.id);
+      if (currentTeam.id === team.id) setCurrentTeam({ id: null, name: '新しい編成', kind: 'mine', members: [], notes: '' });
+      showToast('削除しました');
+    }
+    close();
+    renderTeamList();
   });
 }
 
-// ===== ランダムチーム生成 =====
-// メガシンカと戦闘中フォルムチェンジは抽選対象外（実際に選出できる姿のみ）
-const RANDOM_EXCLUDE = new Set([
-  'Aegislash-Blade', 'Aegislash-Shield',  // ベースのAegislashのみ
-  'Morpeko-Hangry', 'Palafin-Hero',       // 戦闘中フォルム
-  'Maushold-Four',                        // Mausholdと実質重複
-]);
-
-function pickRandom(arr) {
-  const i = Math.floor(Math.random() * arr.length);
-  return arr.splice(i, 1)[0];
-}
-
-function generateRandomTeam() {
-  const pool = Object.keys(DATA.pokemon).filter(n => !n.startsWith('Mega ') && !RANDOM_EXCLUDE.has(n));
-  const members = [];
-  for (let k = 0; k < 6 && pool.length > 0; k++) {
-    const name = pickRandom(pool);
-    const p = DATA.pokemon[name];
-    const m = makePokemonState();
-    m.uid = generateUid();
-    m.name = name;
-    m.ability = p.abilities?.length ? p.abilities[Math.floor(Math.random() * p.abilities.length)] : '';
-    // 技: 攻撃技3 + 自由枠1（そのままシミュ/ダメ計で使える構成にする）
-    const known = (p.learnset || []).filter(mv => DATA.moves[mv]);
-    const attacks = known.filter(mv => (DATA.moves[mv].bp || 0) > 0);
-    const others = known.filter(mv => !(DATA.moves[mv].bp > 0));
-    let slot = 0;
-    while (slot < 3 && attacks.length > 0) m.moves[slot++] = pickRandom(attacks);
-    const rest = attacks.concat(others);
-    while (slot < 4 && rest.length > 0) m.moves[slot++] = pickRandom(rest);
-    members.push(m);
-  }
-  return { id: null, name: 'ランダムチーム', members, notes: '' };
-}
-
-function renderTeamGroup(label, list) {
-  if (!list.length) return '';
-  return `<div class="u-hint u-my4" style="margin-top:10px">${label} (${list.length})</div>${list.map(t => renderTeamRow(t)).join('')}`;
-}
-
-function renderTeamRow(team) {
-  const sprites = [];
-  for (let i = 0; i < 6; i++) {
-    if (team.members[i]) sprites.push(spriteImg(team.members[i].name, 40));
-    else sprites.push('<div class="team-empty-slot"></div>');
-  }
-  return `
-    <div class="team-row card" data-id="${team.id}" style="cursor:pointer">
-      <div style="display:flex;align-items:center;gap:4px;margin-bottom:4px">
-        <strong class="u-flex1">${esc(team.name)}</strong>
-        <button class="btn btn-sm btn-outline tr-export u-chip">出力</button>
-        <button class="btn btn-sm btn-danger tr-del u-chip">×</button>
-      </div>
-      <div class="team-sprites">${sprites.join('')}</div>
-    </div>`;
-}
-
+// ===== 詳細 =====
 async function renderTeamDetail() {
   teamView = 'detail';
   const boxByUid = new Map((await DB.getAll('box')).filter(b => b.uid).map(b => [b.uid, b]));
-  const page = document.getElementById('page-team');
-  page.innerHTML = `
-    <div class="card">
-      <div class="row" style="align-items:center;gap:4px">
-        <button class="btn btn-sm btn-outline" id="td-back">← 一覧</button>
-        <input type="text" id="team-name" value="${esc(currentTeam.name)}" style="font-weight:700;font-size:1rem;flex:1" aria-label="チーム名">
-        <button class="btn btn-sm" id="team-save">保存</button>
-        ${currentTeam.id ? '<button class="btn btn-sm btn-outline" id="team-save-copy" title="現在の内容を別チームとして保存">複製保存</button>' : ''}
-      </div>
+  const { list } = await loadThreats();
+  const threats = list.filter(t => !t.hidden);
+  const cov = coverage(threats, currentTeam);
+  const el = page();
+  const n = currentTeam.members.length;
+
+  el.innerHTML = `
+    <div class="detail-bar">
+      <button type="button" class="icon-btn" id="td-back" aria-label="編成一覧に戻る">←</button>
+      <input type="text" id="team-name" class="title-input" value="${esc(currentTeam.name)}" aria-label="編成名">
     </div>
-    <div class="card">
-      <div class="row" style="align-items:center;gap:8px">
-        <select id="team-kind" aria-label="チームの種別" class="u-flex1">
-          <option value="mine" ${currentTeam.kind !== 'opponent' ? 'selected' : ''}>自分のチーム</option>
-          <option value="opponent" ${currentTeam.kind === 'opponent' ? 'selected' : ''}>相手チーム</option>
-        </select>
-        <button class="btn btn-sm" id="team-run-a" ${currentTeam.members.length ? '' : 'disabled'}>自分側で回す</button>
-        <button class="btn btn-sm btn-outline" id="team-run-b" ${currentTeam.members.length ? '' : 'disabled'}>相手側にセット</button>
-      </div>
-    </div>
-    <div class="team-sprites-bar">
-      ${[0,1,2,3,4,5].map(i => {
+    <div class="team-strip">
+      ${[0, 1, 2, 3, 4, 5].map(i => {
         const m = currentTeam.members[i];
-        return m
-          ? `<div class="ts-sprite" data-idx="${i}">${spriteImg(m.name, 44)}</div>`
-          : `<div class="ts-sprite ts-empty" data-idx="${i}"></div>`;
+        return m ? `<button type="button" class="strip-slot" data-idx="${i}" aria-label="${esc(ja('pokemon', m.name))}へ移動">${spriteImg(m.name, 44)}</button>`
+                 : `<button type="button" class="strip-slot empty" data-add aria-label="メンバーを追加">＋</button>`;
       }).join('')}
     </div>
-    <div id="team-members">
-      ${currentTeam.members.map((m, i) => renderTeamSlot(m, i, boxByUid.get(m.uid))).join('')}
+    <div class="seg" role="tablist" aria-label="編成の表示">
+      ${[['members', `メンバー ${n}/6`], ['roles', `役割 ${cov.covered.size}/${threats.length}`], ['memo', 'メモ']]
+        .map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${tab === k}">${l}</button>`).join('')}
     </div>
+    <div id="td-body"></div>`;
+
+  el.querySelector('#td-back').addEventListener('click', async () => {
+    const added = await syncCurrentTeamToBox();
+    if (added) showToast(`BOXに${added}匹を登録しました`);
+    renderTeamList();
+  });
+  el.querySelector('#team-name').addEventListener('input', e => { currentTeam.name = e.target.value; persistCurrentTeam(); });
+  el.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; renderTeamDetail(); }));
+  el.querySelectorAll('.strip-slot[data-idx]').forEach(s => s.addEventListener('click', async () => {
+    if (tab !== 'members') { tab = 'members'; await renderTeamDetail(); }
+    scrollToMember(s.dataset.idx);
+  }));
+  el.querySelectorAll('.strip-slot[data-add]').forEach(s => s.addEventListener('click', openAddMenu));
+
+  const body = el.querySelector('#td-body');
+  if (tab === 'members') renderMembersTab(body, boxByUid);
+  else if (tab === 'roles') renderRolesTab(body, threats, cov);
+  else renderMemoTab(body);
+}
+
+function scrollToMember(idx) {
+  page().querySelector(`.member[data-idx="${idx}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function changed() { persistCurrentTeam(); renderTeamDetail(); }
+
+// ----- メンバー -----
+function renderMembersTab(body, boxByUid) {
+  body.innerHTML = `
+    ${currentTeam.members.map((m, i) => renderMember(m, i, boxByUid.get(m.uid))).join('')}
     ${currentTeam.members.length < 6 ? `
-    <div class="row mt" style="gap:4px">
-      <button class="btn btn-outline u-flex1" id="team-add">+ 新規追加</button>
-      <button class="btn btn-outline u-flex1" id="team-add-from-box">+ BOXから追加</button>
-      <button class="btn btn-outline u-flex1" id="team-add-text">テキスト取込</button>
-    </div>` : ''}
-    <div class="card mt">
-      <div class="row" style="align-items:center;gap:4px">
-        <h3 style="flex:1;margin:0">テキスト</h3>
-        <button class="btn btn-sm btn-outline" id="team-copy-sd">コピー</button>
-      </div>
-      <pre class="sd-text" style="max-height:200px;overflow-y:auto;margin-top:4px">${currentTeam.members.length > 0 ? esc(teamToShowdownText(currentTeam)) : '（ポケモンを追加してください）'}</pre>
-    </div>
-    <div class="card mt">
-      <h3>概要・戦略メモ</h3>
-      <textarea id="team-notes" rows="4" style="width:100%;background:var(--bg);color:var(--fg);border:1px solid var(--bg3);border-radius:4px;padding:6px;font-size:.85rem" placeholder="チームの戦略、選出パターン、戦績メモ...">${esc(currentTeam.notes || '')}</textarea>
-    </div>
-    <div id="team-editor" class="hidden"></div>
-    <div id="team-load-modal" class="hidden"></div>
-  `;
+      <div class="add-row">
+        <button type="button" class="btn" id="add-dex">図鑑から追加</button>
+        <button type="button" class="btn btn-outline" id="add-more">その他の方法</button>
+      </div>` : ''}`;
+  body.querySelector('#add-dex')?.addEventListener('click', openDexAdd);
+  body.querySelector('#add-more')?.addEventListener('click', openAddMenu);
 
-  document.getElementById('td-back').addEventListener('click', renderTeamList);
-  document.getElementById('team-name').addEventListener('change', e => currentTeam.name = e.target.value);
-  document.getElementById('team-kind').addEventListener('change', e => { currentTeam.kind = e.target.value; });
-  const runInSim = async side => {
-    const { loadTeamToSim } = await import('./sim-setup.js');
-    loadTeamToSim(side, { id: currentTeam.id, name: currentTeam.name, members: currentTeam.members });
-  };
-  document.getElementById('team-run-a').addEventListener('click', () => runInSim('a'));
-  document.getElementById('team-run-b').addEventListener('click', () => runInSim('b'));
-  document.getElementById('team-add-text')?.addEventListener('click', () => openShowdownImport(page, imported => {
-    imported.forEach(m => { if (currentTeam.members.length < 6) currentTeam.members.push(m); });
-    renderTeamDetail();
-  }, 'チームに取り込み'));
-  document.getElementById('team-notes').addEventListener('input', e => currentTeam.notes = e.target.value);
-  document.getElementById('team-save')?.addEventListener('click', saveTeam);
-  document.getElementById('team-save-copy')?.addEventListener('click', saveTeamAsCopy);
-  document.getElementById('team-add')?.addEventListener('click', () => openTeamEditor(-1));
-  document.getElementById('team-add-from-box')?.addEventListener('click', openAddFromBox);
-  document.getElementById('team-copy-sd')?.addEventListener('click', () => {
-    const text = teamToShowdownText(currentTeam);
-    navigator.clipboard.writeText(text).then(() => showToast('コピーしました')).catch(() => {
-      const ta = document.createElement('textarea');
-      ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
-      showToast('コピーしました');
-    });
-  });
-
-  page.querySelectorAll('.ts-sprite[data-idx]').forEach(sp => {
-    sp.addEventListener('click', () => {
-      const idx = parseInt(sp.dataset.idx);
-      const slot = page.querySelector(`.team-detail[data-idx="${idx}"]`);
-      if (slot) slot.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    });
-  });
-
-  page.querySelectorAll('.team-detail[data-idx]').forEach(slot => {
-    const idx = parseInt(slot.dataset.idx);
-    slot.querySelector('.edit-btn')?.addEventListener('click', e => { e.stopPropagation(); openTeamEditor(idx); });
-    slot.querySelector('.del-btn')?.addEventListener('click', e => {
-      e.stopPropagation();
+  const debounce = fn => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), 500); }; };
+  body.querySelectorAll('.member').forEach(card => {
+    const idx = parseInt(card.dataset.idx);
+    const m = currentTeam.members[idx];
+    card.querySelector('.m-edit').addEventListener('click', () => openMemberEditor(idx));
+    card.querySelector('.m-remove').addEventListener('click', () => {
       currentTeam.members.splice(idx, 1);
-      renderTeamDetail();
+      changed();
     });
-    slot.querySelector('.to-calc-btn')?.addEventListener('click', e => {
-      e.stopPropagation();
-      const m = currentTeam.members[idx];
-      Object.assign(atkState, JSON.parse(JSON.stringify(m)));
-      switchPage('calc');
-      initCalcPage();
-      selectPokemon('atk', atkState.name);
-      restoreStateToUI('atk', atkState);
-    });
-    const debounce = (fn) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), 500); }; };
-    slot.querySelector('.tm-role')?.addEventListener('input', e => { currentTeam.members[idx].roleNote = e.target.value; });
-    slot.querySelector('.tm-indiv')?.addEventListener('input', debounce(async e => {
-      const m = currentTeam.members[idx];
-      const value = e.target.value;
+    card.querySelector('.m-targets-edit').addEventListener('click', () => { tab = 'roles'; renderTeamDetail(); });
+    card.querySelector('.m-role').addEventListener('input', e => { m.roleNote = e.target.value; persistCurrentTeam(); });
+    card.querySelector('.m-indiv').addEventListener('input', debounce(async e => {
       const b = m.uid ? boxByUid.get(m.uid) : null;
-      if (b) { b.notes = value; await DB.put('box', b); }
-      else m.notes = value; // 未登録の個体: 保存時にBOX個体のメモとして引き継ぐ
+      if (b) { b.notes = e.target.value; await DB.put('box', b); }
+      else { m.notes = e.target.value; persistCurrentTeam(); } // BOX未登録: 登録時にBOX個体のメモへ引き継ぐ
     }));
   });
 }
 
-export async function renderTeamPage() {
-  if (teamView === 'detail') renderTeamDetail();
-  else renderTeamList();
-}
-
-function renderTeamSlot(member, idx, boxEntry) {
-  const p = DATA.pokemon[member.name];
-  const types = p ? p.types.map(t => typeBadge(t)).join('') : '';
+function renderMember(m, idx, boxEntry) {
+  const p = DATA.pokemon[m.name];
+  const targets = m.roleTargets || [];
+  const indiv = boxEntry ? (boxEntry.notes || '') : (m.notes || '');
+  const hasBuild = m.item || m.ability || (m.moves || []).some(Boolean);
   return `
-    <div class="team-detail" data-idx="${idx}">
-      <div class="team-slot" data-idx="${idx}">
-        ${spriteImg(member.name, 40)}
-        <div class="u-flex1 u-minw0">
-          <div class="u-bold">${esc(ja('pokemon', member.name))} ${types}</div>
+    <article class="member" data-idx="${idx}">
+      <div class="member-head">
+        ${spriteImg(m.name, 48)}
+        <div class="member-id">
+          <div class="member-name">${esc(m.nickname || ja('pokemon', m.name))}</div>
+          <div>${p ? p.types.map(typeBadge).join('') : ''}${m.item ? ` <span class="member-item">${esc(ja('items', m.item))}</span>` : ''}</div>
         </div>
-        <button class="btn btn-sm to-calc-btn u-chip">ダメ計</button>
-        <button class="btn btn-sm btn-outline edit-btn">編集</button>
-        <button class="btn btn-sm btn-danger del-btn">×</button>
+        <button type="button" class="btn btn-sm btn-outline m-edit">型を編集</button>
+        <button type="button" class="icon-btn m-remove" aria-label="${esc(ja('pokemon', m.name))}を編成から外す">×</button>
       </div>
-      ${showdownHTML(member)}
-      <details class="member-memo">
-        <summary>メモ <span class="section-state">${esc(memoSummary(member, boxEntry))}</span></summary>
-        <label for="tm-role-${idx}">このパーティでの役割 <span class="field-hint">この編成だけのメモ</span></label>
-        <textarea id="tm-role-${idx}" class="tm-role" rows="2" placeholder="例: 初手ステロ→後続の起点作り。◯◯には引く">${esc(member.roleNote || '')}</textarea>
-        <label for="tm-indiv-${idx}">個体メモ <span class="field-hint">${boxEntry ? 'BOXの同じ個体と共通' : '保存時にBOXへ登録されます'}</span></label>
-        <textarea id="tm-indiv-${idx}" class="tm-indiv" rows="2" placeholder="例: HB特化で◯◯確定耐え">${esc(boxEntry ? (boxEntry.notes || '') : (member.notes || ''))}</textarea>
-      </details>
-    </div>`;
+      <div class="member-section">
+        <div class="member-label">役割対象 <button type="button" class="link-btn m-targets-edit">役割タブで割り当て</button></div>
+        <div class="chips">${targets.length ? targets.map(k => `<span class="chip">${threatIcon(k, 24)}${esc(threatName(k))}</span>`).join('') : '<span class="hint">未設定</span>'}</div>
+      </div>
+      <div class="member-section">
+        <label class="member-label" for="m-role-${idx}">この編成での役割</label>
+        <textarea id="m-role-${idx}" class="m-role" rows="1" placeholder="例: 初手で展開、ガブリアスには引く">${esc(m.roleNote || '')}</textarea>
+      </div>
+      <div class="member-section">
+        <label class="member-label" for="m-indiv-${idx}">個体の説明 <span class="hint">${boxEntry ? 'BOXの個体と共通' : 'BOX登録時に引き継ぎ'}</span></label>
+        <textarea id="m-indiv-${idx}" class="m-indiv" rows="1" placeholder="例: HB特化、A特化地震を確定耐え">${esc(indiv)}</textarea>
+      </div>
+      ${hasBuild ? `<details class="member-build"><summary>型の詳細</summary>${showdownHTML(m)}</details>` : '<p class="hint member-section">型（技・持ち物・特性）は未入力です</p>'}
+    </article>`;
 }
 
-function memoSummary(member, boxEntry) {
-  const parts = [];
-  if (member.roleNote) parts.push('役割あり');
-  if (boxEntry ? boxEntry.notes : member.notes) parts.push('個体あり');
-  return parts.join('・') || (boxEntry ? 'BOX登録済' : '未登録');
+function openDexAdd() {
+  let added = 0;
+  openDexPicker(page(), {
+    title: '図鑑から編成に追加',
+    mode: 'add',
+    remaining: () => 6 - currentTeam.members.length,
+    onPick: name => {
+      if (currentTeam.members.length >= 6) { showToast('編成は6匹までです'); return false; }
+      const m = makePokemonState(); m.name = name;
+      const abil = DATA.pokemon[name]?.abilities || [];
+      if (abil.length === 1) m.ability = abil[0];
+      currentTeam.members.push(m);
+      added++;
+      showToast(`${ja('pokemon', name)} を追加`);
+    },
+    // 追加ごとに再描画するとモーダルの裏で画面が跳ねるので、閉じた時にまとめて反映
+    onClose: () => { if (added) changed(); },
+  });
 }
 
-function renderThreatSlot(t) {
-  const p = DATA.pokemon[t.name];
-  const types = p ? p.types.map(tp => typeBadge(tp)).join('') : '';
-  const itemStr = t.item ? ja('items', t.item) : '';
-  const moves = (t.moves || []).filter(Boolean).map(m => ja('moves', m)).join(', ');
-  return `
-    <div class="threat-slot" data-id="${t.id}" style="cursor:pointer">
-      <div class="team-slot">
-        ${spriteImg(t.name, 32)}
-        <div class="u-flex1 u-minw0">
-          <div style="font-weight:700;font-size:.85rem">${esc(ja('pokemon', t.name))} ${types}</div>
-          <div class="u-hint">${esc([itemStr, moves].filter(Boolean).join(' | '))}</div>
-        </div>
-        <button class="btn btn-sm btn-outline threat-edit">編集</button>
-        <button class="btn btn-sm btn-danger threat-del">×</button>
-      </div>
+function openAddMenu() {
+  if (currentTeam.members.length >= 6) { showToast('編成は6匹までです'); return; }
+  const { body, close } = openSheet('メンバーを追加');
+  body.innerHTML = `
+    <div class="menu-list">
+      <button type="button" class="menu-item" data-act="dex">図鑑から選ぶ<span class="hint">種族だけ先に決める</span></button>
+      <button type="button" class="menu-item" data-act="box">BOXから選ぶ<span class="hint">育成済みの個体を入れる</span></button>
+      <button type="button" class="menu-item" data-act="text">テキストを貼り付け<span class="hint">Showdown形式の構築テキスト</span></button>
+      <button type="button" class="menu-item" data-act="edit">型を入力して追加</button>
     </div>`;
+  body.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]')?.dataset.act;
+    if (!act) return;
+    close();
+    if (act === 'dex') openDexAdd();
+    else if (act === 'box') openAddFromBox();
+    else if (act === 'edit') openMemberEditor(-1);
+    else if (act === 'text') openShowdownImport(page(), imported => {
+      imported.forEach(m => { if (currentTeam.members.length < 6) currentTeam.members.push(m); });
+      changed();
+    }, '編成に取り込む');
+  });
 }
 
 async function openAddFromBox() {
   const boxAll = await DB.getAll('box');
-  if (boxAll.length === 0) { showToast('BOXが空です'); return; }
-  const modal = document.getElementById('team-load-modal');
-  modal.classList.remove('hidden');
-
-  const renderSlot = b => `
-    <div class="team-slot box-pick" data-id="${b.id}" data-name="${esc(b.name)}" data-ja="${esc(ja('pokemon', b.name))}">
-      ${spriteImg(b.name, 28)}
-      <div class="name">${esc(ja('pokemon', b.name))}</div>
-      ${DATA.pokemon[b.name]?.types.map(t => typeBadge(t)).join('')||''}
-    </div>`;
-
-  modal.innerHTML = `<div class="card" style="max-height:70vh;overflow-y:auto">
-    <h3>BOXから追加</h3>
-    <input type="text" id="box-pick-search" placeholder="ポケモン名で検索..." autocomplete="off" style="margin-bottom:6px">
-    <div id="box-pick-list">
-      ${boxAll.map(b => renderSlot(b)).join('')}
-    </div>
-    <button class="btn btn-outline mt" id="box-pick-close">閉じる</button>
-  </div>`;
-
-  // Search filter
-  modal.querySelector('#box-pick-search').addEventListener('input', e => {
-    const q = e.target.value.toLowerCase();
-    modal.querySelectorAll('.box-pick').forEach(slot => {
-      const en = (slot.dataset.name || '').toLowerCase();
-      const jp = (slot.dataset.ja || '').toLowerCase();
-      slot.style.display = (!q || en.includes(q) || jp.includes(q)) ? '' : 'none';
-    });
+  if (!boxAll.length) { showToast('BOXが空です'); return; }
+  const { body, close } = openSheet('BOXから追加');
+  body.innerHTML = `
+    <input type="search" id="bp-q" placeholder="名前で検索" autocomplete="off" aria-label="BOXを検索">
+    <ul class="pick-list">
+      ${boxAll.map(b => `
+        <li><button type="button" class="pick-row" data-id="${b.id}" data-q="${esc((b.name + ' ' + ja('pokemon', b.name) + ' ' + (b.nickname || '')).toLowerCase())}">
+          ${spriteImg(b.name, 36)}
+          <span class="pick-main"><span class="pick-name">${esc(b.nickname || ja('pokemon', b.name))}</span>
+          <span class="hint">${esc([b.item && ja('items', b.item), (b.notes || '').split('\n')[0]].filter(Boolean).join(' ・ '))}</span></span>
+        </button></li>`).join('')}
+    </ul>`;
+  body.querySelector('#bp-q').addEventListener('input', e => {
+    const q = e.target.value.trim().toLowerCase();
+    body.querySelectorAll('.pick-row').forEach(r => { r.parentElement.hidden = q && !r.dataset.q.includes(q); });
   });
-
-  modal.querySelector('#box-pick-close').addEventListener('click', () => modal.classList.add('hidden'));
-  modal.querySelectorAll('.box-pick').forEach(slot => {
-    slot.addEventListener('click', () => {
-      const b = boxAll.find(x => x.id === parseInt(slot.dataset.id));
-      if (!b) return;
-      if (currentTeam.members.length >= 6) { showToast('6匹まで'); return; }
-      if (b.uid && currentTeam.members.some(m => m.uid === b.uid)) { showToast('同じ個体が既にチームにいます'); return; }
-      const copy = JSON.parse(JSON.stringify(b));
-      delete copy.id; delete copy.savedCalcs; delete copy.notes; // 個体メモ等はBOX側が正
-      currentTeam.members.push(copy);
-      modal.classList.add('hidden');
-      renderTeamPage();
-      showToast(`${ja('pokemon', b.name)} をチームに追加`);
-    });
-  });
+  body.querySelectorAll('.pick-row').forEach(r => r.addEventListener('click', () => {
+    const b = boxAll.find(x => x.id === parseInt(r.dataset.id));
+    if (b.uid && currentTeam.members.some(m => m.uid === b.uid)) { showToast('同じ個体が既に編成にいます'); return; }
+    const copy = JSON.parse(JSON.stringify(b));
+    delete copy.id; delete copy.savedCalcs; delete copy.notes; // 個体メモはBOX側が正
+    currentTeam.members.push(copy);
+    close();
+    changed();
+    showToast(`${ja('pokemon', b.name)} を追加`);
+  }));
 }
 
-async function openThreatEditor(existing) {
-  const isNew = !existing;
-  const threat = existing ? JSON.parse(JSON.stringify(existing)) : makePokemonState();
-  if (!threat.natureMods) threat.natureMods = { plus: '', minus: '' };
-  if (!threat.moves) threat.moves = ['','','',''];
-
-  const editor = document.getElementById('threat-editor');
-  editor.classList.remove('hidden');
-  buildMiniEditor(editor, threat, 'th', {
-    title: isNew ? '仮想敵を追加' : '仮想敵を編集',
-    onSave: async (t) => {
-      if (existing?.id) t.id = existing.id;
-      if (!t.uid) t.uid = generateUid();
-      await DB.put('threats', t);
-      editor.classList.add('hidden');
-      renderTeamPage();
-      showToast(isNew ? '仮想敵を追加しました' : '仮想敵を更新しました');
-    },
-    onCancel: () => editor.classList.add('hidden'),
-  });
-}
-
-function openTeamEditor(idx) {
+function openMemberEditor(idx) {
   const isNew = idx === -1;
   const member = isNew ? makePokemonState() : JSON.parse(JSON.stringify(currentTeam.members[idx]));
   if (!member.natureMods) member.natureMods = { plus: '', minus: '' };
-  if (!member.moves) member.moves = ['','','',''];
-
-  const editor = document.getElementById('team-editor');
-  editor.classList.remove('hidden');
-  buildMiniEditor(editor, member, 'te', {
-    title: isNew ? 'ポケモン追加' : '編集',
-    onSave: (m) => {
+  if (!member.moves) member.moves = ['', '', '', ''];
+  const { modal, inner } = openEditorModal('team-editor-modal', page());
+  buildMiniEditor(inner, member, 'te', {
+    title: isNew ? 'メンバーを追加' : '型を編集',
+    onSave: m => {
+      delete m._moveEntries;
       if (isNew) { m.uid = null; currentTeam.members.push(m); }
       else {
         const prev = currentTeam.members[idx];
         m.roleNote = prev.roleNote || '';
-        // 構成が変わったら別個体: 紐付けを外し、保存時にBOXから再検索/新規登録する
+        m.roleTargets = prev.roleTargets || [];
+        // 構成が変わったら別個体: 紐付けを外し、BOX登録時に再検索/新規登録する
         if (buildKey(m) !== buildKey(prev)) { m.uid = null; delete m.notes; }
         else { m.uid = prev.uid; if (prev.notes) m.notes = prev.notes; }
         currentTeam.members[idx] = m;
       }
-      editor.classList.add('hidden');
-      renderTeamPage();
+      modal.remove();
+      changed();
     },
-    onCancel: () => editor.classList.add('hidden'),
+    onCancel: () => modal.remove(),
   });
 }
 
-async function saveTeam() {
-  const { added } = await syncMembersToBox(currentTeam.members);
-  const team = { name: currentTeam.name, kind: currentTeam.kind || 'mine', members: currentTeam.members, notes: currentTeam.notes || '', updatedAt: Date.now() };
-  if (currentTeam.id) team.id = currentTeam.id;
-  const id = await DB.put('teams', team);
-  if (!currentTeam.id) currentTeam.id = id;
-  showToast(added ? `保存しました（BOXに${added}匹を追加）` : '保存しました');
-  renderTeamDetail();
+// ----- 役割 -----
+function renderRolesTab(body, threats, cov) {
+  if (!currentTeam.members.length) {
+    body.innerHTML = '<p class="empty">先にメンバーを追加してください</p>';
+    return;
+  }
+  const open = threats.filter(t => !cov.covered.has(t.key));
+  const shown = roleFilter === 'open' ? open : threats;
+  body.innerHTML = `
+    <section class="panel">
+      <div class="meter" role="img" aria-label="仮想敵${threats.length}体のうち${cov.covered.size}体に役割対象あり">
+        <div class="meter-bar"><span style="width:${threats.length ? cov.covered.size / threats.length * 100 : 0}%"></span></div>
+        <div class="meter-text"><strong>${cov.covered.size}</strong> / ${threats.length}体に役割対象あり</div>
+      </div>
+      <p class="hint">仮想敵をタップして、見るメンバーを選びます。仮想敵の追加・非表示は「仮想敵」タブで。</p>
+    </section>
+    ${renderTypeChart(currentTeam)}
+    <div class="seg seg-sm" role="tablist" aria-label="絞り込み">
+      <button type="button" role="tab" data-f="all" aria-selected="${roleFilter === 'all'}">すべて ${threats.length}</button>
+      <button type="button" role="tab" data-f="open" aria-selected="${roleFilter === 'open'}">未対策 ${open.length}</button>
+    </div>
+    <div id="role-board">${shown.length ? renderRoleBoard(shown, currentTeam) : '<p class="empty">未対策の仮想敵はいません</p>'}</div>`;
+  body.querySelectorAll('.seg-sm button').forEach(b => b.addEventListener('click', () => { roleFilter = b.dataset.f; renderTeamDetail(); }));
+  wireRoleBoard(body.querySelector('#role-board'), shown, currentTeam, { onChange: changed });
 }
 
-// 現在の内容を元チームに触れず別チームとして保存（バックアップ用途）
-async function saveTeamAsCopy() {
-  await syncMembersToBox(currentTeam.members);
-  const name = `${currentTeam.name} (複製)`;
-  const team = {
-    name,
-    kind: currentTeam.kind || 'mine',
-    members: JSON.parse(JSON.stringify(currentTeam.members)),
-    notes: currentTeam.notes || '',
-    updatedAt: Date.now(),
-  };
-  const id = await DB.add('teams', team);
-  // 以後の編集は複製側を触る (元チームは保存時点のまま残る)
-  setCurrentTeam({ id, name, kind: team.kind, members: team.members, notes: team.notes });
-  renderTeamDetail();
-  showToast(`「${name}」として保存 (元チームは保持)`);
+// ----- メモ -----
+function renderMemoTab(body) {
+  body.innerHTML = `
+    <section class="panel">
+      <label class="panel-title" for="team-notes">コンセプト・選出メモ</label>
+      <textarea id="team-notes" rows="6" placeholder="編成の狙い、基本選出、苦手な相手と立ち回り…">${esc(currentTeam.notes || '')}</textarea>
+    </section>
+    <section class="panel">
+      <div class="panel-row"><h2 class="panel-title">構築テキスト</h2><button type="button" class="btn btn-sm btn-outline" id="team-copy" ${currentTeam.members.length ? '' : 'disabled'}>コピー</button></div>
+      <pre class="sd-text">${currentTeam.members.length ? esc(teamToShowdownText(currentTeam)) : '（メンバーを追加してください）'}</pre>
+    </section>`;
+  body.querySelector('#team-notes').addEventListener('input', e => { currentTeam.notes = e.target.value; persistCurrentTeam(); });
+  body.querySelector('#team-copy').addEventListener('click', () => {
+    const text = teamToShowdownText(currentTeam);
+    navigator.clipboard.writeText(text).then(() => showToast('コピーしました')).catch(() => showToast('コピーできませんでした', 'error'));
+  });
 }

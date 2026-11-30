@@ -1,17 +1,38 @@
-// Pokemon Champions Calculator - Entry point (init + page navigation)
-// 依存は一方向: app → ページ(calc/sim/team/box/records) → ui/state/data → damage/poke-data/db
+// エントリポイント: 初期化とページ切替
+// 依存は一方向: app → ページ(team/threats/box/dex-page/data-page) → roles/team-store/ui/state/data → damage/poke-data/db
 import { DB } from './db.js';
 import { loadData } from './data.js';
-import { pageDirty, restoreCalcSession, makePokemonState, generateUid, currentTeam, atkState, defState, markDirty } from './state.js';
-import { switchPage, showToast, restoreStateToUI } from './ui.js';
-import { initCalcPage, selectPokemon } from './calc.js';
+import { pageDirty } from './state.js';
+import { switchPage } from './ui.js';
+import { ensureCurrentTeam, syncCurrentTeamToBox } from './team-store.js';
+
+const PAGES = {
+  team:    { load: () => import('./team.js'),      init: m => m.initTeamPage(),    refresh: m => m.renderTeamPage() },
+  threats: { load: () => import('./threats.js'),   init: m => m.renderThreatsPage(), refresh: m => m.renderThreatsPage() },
+  box:     { load: () => import('./box.js'),       init: m => m.renderBoxPage(),   refresh: m => m.renderBoxPage() },
+  dex:     { load: () => import('./dex-page.js'),  init: m => m.initDexPage() },
+  data:    { load: () => import('./data-page.js'), init: m => m.initDataPage() },
+};
+const initialized = {};
+let current = 'team';
+
+async function show(page) {
+  // 編成画面を離れる時に、入れた個体をBOXへ登録する
+  if (current === 'team' && page !== 'team') syncCurrentTeamToBox().then(n => { if (n) pageDirty.box = true; });
+  current = page;
+  switchPage(page);
+  const def = PAGES[page];
+  const mod = await def.load();
+  if (!initialized[page]) { initialized[page] = true; pageDirty[page] = false; await def.init(mod); }
+  else if (pageDirty[page] && def.refresh) { pageDirty[page] = false; await def.refresh(mod); }
+  // 仮想敵ページは編成の役割と連動するので毎回描き直す
+  else if (page === 'threats' || page === 'team') await def.refresh(mod);
+}
 
 async function init() {
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js');
-    // 新SWがcontrollerを乗っ取ったら一度だけリロード。
-    // 旧ページが新キャッシュから遅延importして新旧モジュールが混在するのを防ぐ。
-    // (初回訪問のclaim()では hadController=false なのでリロードしない)
+    // 新SWがcontrollerを乗っ取ったら一度だけリロード (新旧モジュールの混在を防ぐ)
     let hadController = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (hadController) location.reload();
@@ -20,81 +41,14 @@ async function init() {
   }
   DB.persist();
   await loadData();
-  restoreCalcSession();
-  initCalcPage(); // 起動時はダメ計ページだけ初期化
-  (await import('./sim.js')).initSimPage(); // 起動画面は対戦シミュ(前回のパーティを復元)
-  window.addEventListener('message', handleDexMessage); // 図鑑iframe→BOX/編成/ダメ計の追加導線
-  const initialized = { calc: true, sim: true, team: false, records: false, box: false, search: false };
-  document.querySelectorAll('nav button').forEach(btn => {
-    btn.addEventListener('click', async () => {
-      const page = btn.dataset.page;
-      if (page === 'dex') { toggleDexOverlay(); return; } // 図鑑は通常ページでなくオーバーレイ
-      switchPage(page);
-      if (!initialized[page]) {
-        if (page === 'sim')     (await import('./sim.js')).initSimPage();
-        if (page === 'team')    (await import('./team.js')).initTeamPage();
-        if (page === 'records') (await import('./records.js')).initRecordsPage();
-        if (page === 'box')     (await import('./box.js')).renderBoxPage();
-        if (page === 'search')  (await import('./search.js')).initSearchPage();
-        initialized[page] = true;
-        pageDirty[page] = false;
-      } else if (pageDirty[page]) {
-        if (page === 'box')     (await import('./box.js')).renderBoxPage();
-        if (page === 'team')    (await import('./team.js')).renderTeamPage();
-        if (page === 'records') (await import('./records.js')).renderRecordsPage();
-        pageDirty[page] = false;
-      }
-    });
-  });
-}
-
-// 図鑑iframe(同一オリジン)からの「BOX/編成/ダメ計に追加」メッセージを受ける。
-// 種族名(name_en)だけ受け取り、技/持ち物/特性は空のまま本体エディタで埋める運用(スラッグ変換不要)。
-async function handleDexMessage(e) {
-  if (e.origin !== location.origin) return;
-  const d = e.data;
-  if (!d || d.type !== 'dex-add' || !d.name) return;
-  const name = d.name;
-  if (d.dest === 'box') {
-    const entry = makePokemonState();
-    entry.name = name; entry.uid = generateUid(); entry.savedCalcs = []; entry.notes = '';
-    await DB.add('box', entry);
-    markDirty('box');
-    showToast(`${name} をBOXに追加`);
-  } else if (d.dest === 'team') {
-    if (currentTeam.members.length >= 6) { showToast('チームは6匹まで'); return; }
-    const m = makePokemonState(); m.name = name; m.uid = generateUid();
-    currentTeam.members.push(m);
-    markDirty('team');
-    showToast(`${name} を編成に追加`);
-  } else if (d.dest === 'atk' || d.dest === 'def') {
-    const st = d.dest === 'atk' ? atkState : defState;
-    const fresh = makePokemonState(); fresh.name = name;
-    Object.assign(st, fresh);
-    document.getElementById('dex-overlay')?.remove(); // 図鑑を閉じてダメ計を見せる
-    switchPage('calc');
-    initCalcPage();
-    if (atkState.name) { selectPokemon('atk', atkState.name); restoreStateToUI('atk', atkState); }
-    if (defState.name) { selectPokemon('def', defState.name); restoreStateToUI('def', defState); }
-    showToast(`${name} をダメ計(${d.dest === 'atk' ? '攻' : '防'})に読込`);
-  }
-}
-
-// 図鑑 (static/dex/ の自己完結サイト) をアプリ内オーバーレイで開く
-function toggleDexOverlay() {
-  const existing = document.getElementById('dex-overlay');
-  if (existing) { existing.remove(); return; }
-  const ov = document.createElement('div');
-  ov.id = 'dex-overlay';
-  ov.style.cssText = 'position:fixed;inset:0;z-index:400;background:var(--bg);display:flex;flex-direction:column';
-  ov.innerHTML = `
-    <div style="display:flex;align-items:center;padding:4px 8px;gap:8px;background:var(--bg2);border-bottom:1px solid var(--line)">
-      <strong style="flex:1;color:var(--fg);font-size:.9rem">ポケモンチャンピオンズ 図鑑</strong>
-      <button id="dex-close" class="btn btn-outline">閉じる</button>
-    </div>
-    <iframe title="ポケモン図鑑" src="dex/index.html" style="flex:1;border:none;width:100%"></iframe>`;
-  document.body.appendChild(ov);
-  ov.querySelector('#dex-close').addEventListener('click', () => ov.remove());
+  await ensureCurrentTeam();
+  document.querySelectorAll('nav button[data-page]').forEach(btn => btn.addEventListener('click', () => {
+    if (btn.dataset.page === current) return;
+    show(btn.dataset.page);
+  }));
+  initialized.team = true;
+  pageDirty.team = false;
+  await PAGES.team.init(await PAGES.team.load());
 }
 
 init();

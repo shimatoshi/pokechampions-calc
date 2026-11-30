@@ -33,7 +33,7 @@ export async function syncMembersToBox(members) {
       m.uid = hit.uid;
     } else {
       const entry = JSON.parse(JSON.stringify(m));
-      delete entry.id; delete entry._moveEntries; delete entry.roleNote;
+      delete entry.id; delete entry._moveEntries; delete entry.roleNote; delete entry.roleTargets;
       entry.uid = generateUid();
       entry.savedCalcs = [];
       entry.notes = m.notes || '';

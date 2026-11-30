@@ -1,11 +1,11 @@
 {
-  "name": "ポケチャン ダメ計",
-  "short_name": "ダメ計",
+  "name": "ポケチャン 編成",
+  "short_name": "ポケチャン編成",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#f5f6f8",
   "theme_color": "#ffffff",
-  "description": "ポケモンチャンピオンズ ダメージ計算・編成・記録",
+  "description": "ポケモンチャンピオンズ 編成づくりと仮想敵対策",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }

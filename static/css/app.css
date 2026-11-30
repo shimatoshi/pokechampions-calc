@@ -1,0 +1,167 @@
+/* 編成アプリ (dev) のデザインレイヤー。トークンは style.css の :root を使う */
+:root{--tab-h:58px;--warn-bg:#fdf3e2;--ok-bg:#e6f4ec;--bad-bg:#fbe9ea}
+html[data-theme=dark]{--warn-bg:#3a2d16;--ok-bg:#16301f;--bad-bg:#3a1c1f}
+
+/* ---------- 骨格 ---------- */
+.app-header{gap:8px}
+.dev-badge{margin-left:6px;padding:1px 6px;border-radius:999px;background:var(--soft);color:var(--accent);font-size:.68rem;font-weight:800;letter-spacing:.04em}
+.page{max-width:720px}
+.page-flush.show{padding:0!important;max-width:none;display:flex!important;flex-direction:column}
+.dex-frame{flex:1;width:100%;min-height:70vh;border:0;background:var(--bg)}
+
+/* タブバー: スマホは画面下(親指の届く位置)、広い画面はヘッダー下 */
+.tabbar{display:flex!important;justify-content:center;gap:0;background:var(--bg2);border-bottom:1px solid var(--line);padding:0!important}
+.tabbar button{flex:1 1 0;max-width:140px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:var(--tab-h);padding:6px 2px!important;border:0;border-top:3px solid transparent;border-bottom:0!important;background:none;color:var(--fg2);font-size:.72rem!important;font-weight:700}
+.tabbar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabbar button[data-page=team] svg{fill:currentColor;stroke:none}
+.tabbar button.active{color:var(--accent);background:none}
+@media(min-width:820px){
+  .tabbar{position:sticky;top:0;z-index:100}
+  .tabbar button{flex-direction:row;gap:6px;font-size:.85rem!important;border-top:0;border-bottom:3px solid transparent!important}
+  .tabbar button.active{border-bottom-color:var(--accent)!important}
+}
+@media(max-width:819px){
+  .tabbar{order:10;position:static;display:flex!important;border-bottom:0;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)!important;min-height:calc(var(--tab-h) + env(safe-area-inset-bottom))}
+  .tabbar button.active{border-top-color:var(--accent)}
+  .page{padding:12px 16px 24px!important}
+  .toast{bottom:calc(var(--tab-h) + 16px + env(safe-area-inset-bottom))}
+}
+
+/* ---------- 共通部品 ---------- */
+.page-head{display:flex;align-items:center;gap:8px;margin:4px 0 14px}
+.page-head>div{flex:1;min-width:0}
+.page-title{font-size:1.35rem;font-weight:800;line-height:1.25;margin:0}
+.page-sub{margin:2px 0 0;font-size:.8rem;color:var(--fg2)}
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+.panel-title{display:block;font-size:.95rem;font-weight:800;margin:0 0 8px}
+.panel-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}.panel-row .panel-title{flex:1;margin:0}
+.field-label,.member-label{display:flex;align-items:center;gap:6px;font-size:.78rem;font-weight:700;color:var(--fg2);margin:0 0 4px}
+.hint{font-size:.78rem;color:var(--fg2);font-weight:400;line-height:1.5}
+.center{text-align:center}
+.empty{text-align:center;color:var(--fg2);padding:28px 8px}
+.empty-hero{text-align:center;padding:40px 16px;background:var(--bg2);border:1px dashed var(--line);border-radius:var(--radius)}
+.empty-hero p{margin:0 0 10px}
+.btn-block{width:100%;margin-top:12px}
+.icon-btn{flex:none;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:var(--r-md);background:none;color:var(--fg2);font-size:1.15rem;cursor:pointer}
+.icon-btn:active{background:var(--bg3)}
+.link-btn{border:0;background:none;color:var(--accent);font-weight:700;font-size:.78rem;padding:6px 2px;cursor:pointer;min-height:32px}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--bg3);color:var(--fg2);font-size:.7rem;font-weight:700;white-space:nowrap}
+.pill-warn{background:var(--warn-bg);color:var(--warn)}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{display:inline-flex;align-items:center;gap:2px;padding:0 8px 0 2px;min-height:28px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:.78rem}
+.chip img{width:24px;height:24px}
+.icon-fallback{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--bg3);color:var(--fg2);font-weight:800}
+.row-end{display:flex;justify-content:flex-end;margin-top:8px}
+.list-tools{display:flex;justify-content:center;margin-top:8px}
+textarea{line-height:1.5;resize:vertical}
+
+/* セグメント切替 */
+.seg{display:flex;gap:4px;padding:4px;margin:0 0 12px;background:var(--bg3);border-radius:var(--r-lg)}
+.seg button{flex:1;min-height:40px;border:0;border-radius:var(--r-md);background:none;color:var(--fg2);font-size:.82rem;font-weight:700;cursor:pointer;white-space:nowrap}
+.seg button[aria-selected=true]{background:var(--bg2);color:var(--fg);box-shadow:0 1px 2px #0002}
+.seg-sm button{min-height:34px;font-size:.78rem}
+
+/* 達成度メーター */
+.meter{margin:4px 0 8px}
+.meter-bar{display:block;height:8px;border-radius:999px;background:var(--bg3);overflow:hidden}
+.meter-bar>span{display:block;height:100%;background:var(--ok);border-radius:999px;transition:width .3s}
+.meter-bar.sm{height:5px;width:64px;display:inline-block;vertical-align:middle;margin-right:6px}
+.meter-text{margin-top:6px;font-size:.85rem}.meter-text strong{font-size:1.2rem}
+
+/* ---------- 編成一覧 ---------- */
+.team-list,.rb-list,.assign-list,.pick-list,.link-list{list-style:none;margin:0;padding:0}
+.team-card{display:flex;align-items:stretch;background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:10px}
+.team-card-open{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;padding:12px 4px 12px 14px;border:0;background:none;text-align:left;cursor:pointer}
+.team-card-name{font-weight:800;font-size:1rem;overflow-wrap:anywhere}
+.team-card-sprites{display:flex;gap:2px}
+.team-card-sprites img,.slot-empty{width:40px;height:40px}
+.slot-empty{display:inline-block;border-radius:50%;background:var(--bg3);opacity:.6;transform:scale(.6)}
+.team-card-cov{font-size:.75rem;color:var(--fg2)}
+.team-card .tl-menu{align-self:flex-start;margin:6px}
+
+/* ---------- 編成詳細 ---------- */
+.detail-bar{display:flex;align-items:center;gap:4px;margin:0 0 8px}
+.title-input{flex:1;font-size:1.15rem!important;font-weight:800;border-color:transparent!important;background:transparent!important;padding-left:6px!important}
+.title-input:focus{border-color:var(--accent)!important;background:var(--bg2)!important}
+.team-strip{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-bottom:12px}
+.strip-slot{aspect-ratio:1;max-height:60px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:var(--r-md);background:var(--bg2);cursor:pointer;padding:0}
+.strip-slot img{width:44px;height:44px}
+.strip-slot.empty{border-style:dashed;color:var(--fg2);font-size:1.2rem;background:none}
+
+.member,.box-entry{background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:10px;scroll-margin-top:12px}
+.member-head{display:flex;align-items:center;gap:8px;padding:10px 6px 10px 10px}
+.member-head>img{flex:none}
+.member-id{flex:1;min-width:0}
+.member-name{font-weight:800;font-size:1rem;line-height:1.3;overflow-wrap:anywhere}
+.member-item{font-size:.74rem;color:var(--fg2);white-space:nowrap}
+.member-section{padding:0 12px 10px}
+.member-section textarea{min-height:44px;font-size:.9rem;field-sizing:content;max-height:40vh}
+.member-build{border-top:1px solid var(--line);padding:0 12px}
+.member-build>summary{min-height:44px;display:flex;align-items:center;font-size:.82rem;font-weight:700;color:var(--fg2);cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.member-build[open]{padding-bottom:12px}
+.member-build .member-label{margin-top:10px}
+.add-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 12px}
+
+/* 役割ボード */
+.rb-list li{margin-bottom:6px}
+.rb-row{width:100%;display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--bg2);text-align:left;cursor:pointer;min-height:56px}
+.rb-row:active{background:var(--bg3)}
+.rb-rank{flex:none;width:30px;text-align:center;font-size:.72rem;font-weight:800;color:var(--fg2);font-variant-numeric:tabular-nums}
+.rb-row>img,.rb-row>.icon-fallback{flex:none}
+.rb-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.rb-name{font-weight:700;font-size:.9rem;overflow-wrap:anywhere}
+.rb-types .type-badge{font-size:.62rem;padding:0 6px}
+.rb-holders{flex:none;display:flex;align-items:center;max-width:45%;flex-wrap:wrap;justify-content:flex-end}
+.rb-holders img{width:32px;height:32px;margin-left:-6px}
+
+/* タイプ相性表 */
+.tc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:4px;margin-top:8px}
+.tc-cell{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:4px 6px;border-radius:var(--r-sm);background:var(--bg)}
+.tc-cell.alert{background:var(--bad-bg);outline:1px solid var(--danger)}
+.tc-cell .type-badge{font-size:.62rem;padding:1px 5px;margin:0;white-space:nowrap}
+.tc-n{display:flex;gap:4px;white-space:nowrap;font-size:.7rem;font-variant-numeric:tabular-nums}
+.tc-weak{color:var(--danger);font-weight:700}.tc-res{color:var(--ok)}
+
+/* ---------- ボトムシート ---------- */
+.sheet-backdrop{position:fixed;inset:0;z-index:300;background:#0008;display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:560px;max-height:88dvh;display:flex;flex-direction:column;background:var(--bg);border-radius:16px 16px 0 0;padding-bottom:env(safe-area-inset-bottom);animation:sheet-in .18s ease-out}
+@keyframes sheet-in{from{transform:translateY(24px);opacity:.6}}
+@media(min-width:820px){.sheet-backdrop{align-items:center}.sheet{border-radius:16px}}
+.sheet-head{display:flex;align-items:center;gap:8px;padding:12px 12px 8px 16px;border-bottom:1px solid var(--line)}
+.sheet-title{flex:1;font-weight:800;min-width:0;overflow-wrap:anywhere}
+.sheet-body{overflow:auto;padding:12px 16px 16px}
+.sheet-hero{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.sheet-hero-name{font-size:1.1rem;font-weight:800}
+.assign-list li{margin-bottom:6px}
+.assign-row{width:100%;display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;min-height:56px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--bg2);text-align:left;cursor:pointer}
+.assign-row.on{border-color:var(--accent);background:var(--soft)}
+.assign-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.assign-name{font-weight:700}
+.assign-mu{font-size:.74rem;color:var(--fg2)}
+.check{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--bg2)}
+.assign-row.on .check{background:var(--accent);border-color:var(--accent)}
+.mu{display:inline-block;padding:0 6px;border-radius:999px;font-size:.68rem;font-weight:800}
+.mu-good{background:var(--ok-bg);color:var(--ok)}.mu-ok{background:var(--soft);color:var(--accent)}.mu-bad{background:var(--bad-bg);color:var(--danger)}
+.menu-list{display:flex;flex-direction:column;gap:6px}
+.menu-item{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:52px;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--bg2);font-weight:700;text-align:left;cursor:pointer}
+.menu-item.danger{color:var(--danger)}
+.pick-list{margin-top:8px}
+.pick-row{width:100%;display:flex;align-items:center;gap:8px;min-height:52px;padding:4px 10px 4px 4px;margin-bottom:4px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--bg2);text-align:left;cursor:pointer}
+.pick-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.pick-name{font-weight:700}
+.pick-list li[hidden]{display:none}
+
+/* ---------- データ ---------- */
+.link-list li{margin-bottom:6px}
+.link-row{display:flex;align-items:center;gap:8px;min-height:56px;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--bg2);color:var(--fg);text-decoration:none}
+.link-main{flex:1;display:flex;flex-direction:column}
+.link-title{font-weight:700}
+.link-go{color:var(--accent);font-size:1.1rem}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0 0 8px;font-size:.85rem}
+.kv dt{color:var(--fg2)}.kv dd{margin:0}
+
+/* ---------- BOX ---------- */
+.box-list{margin-bottom:12px}
+.box-entry .member-head .btn{flex:none}
+.data-tools>summary{font-weight:700;cursor:pointer;min-height:32px}
+.data-tools .tool-actions{margin-top:8px}

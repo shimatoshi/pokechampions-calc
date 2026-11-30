@@ -1,0 +1,30 @@
+name: Update meta (pokedb usage ranking)
+# ポケモンバトルデータベースの使用率上位を1日1回取得して static/data/meta_top.json を更新する。
+# pokedb の方針に従い、各端末からは取得せずリポジトリに置いたファイルを配信する。
+on:
+  schedule:
+    - cron: '30 1 * * *' # 毎日 10:30 JST
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: meta
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch usage ranking
+        run: python3 scripts/fetch_meta.py --top 50
+      - name: Commit if changed
+        run: |
+          git add static/data/meta_top.json static/img/meta
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update meta_top.json from pokedb"
+          git push

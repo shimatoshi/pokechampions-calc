@@ -26,7 +26,8 @@
 // v52: 短い画面も個体・技・性格・SP・補正を切替。SPは高さに応じて3項目ずつ。
 // v53: 保存を独立タブへ。短い画面の結果・条件もスクロール不要に調整。
 // v54: 全体点検の不具合修正 — てんねんの下降ランク無視/ばけのかわが無効タイプで剥がれる/記録編集でバトルログ消失/技を空欄にしても保存時に復活/BOXメモが編集で巻き戻る/_moveEntriesがJSONに混入/分類技リスト補完/インポート記録の重複/引き分けログが勝ち扱い。
-const CACHE = 'pokechamp-v61';
+// v63: 編成特化に再構成 — ダメ計/対戦シミュ/記録/検索を廃止、仮想敵表(使用率上位の自動取得)・役割・データタブを追加
+const CACHE = 'pokechamp-v63';
 
 const APP_PRECACHE = [
   './',
@@ -34,25 +35,26 @@ const APP_PRECACHE = [
   './dex/index.html',
   './debug-note.js',
   './css/style.css',
+  './css/app.css',
   './js/app.js',
   './js/shell.js',
   './js/data.js',
   './js/state.js',
-  './js/calc.js',
   './js/damage.js',
   './js/db.js',
   './js/team.js',
+  './js/dex-picker.js',
+  './js/threats.js',
+  './js/threat-data.js',
+  './js/team-store.js',
+  './js/roles.js',
+  './js/dex-page.js',
+  './js/data-page.js',
   './js/box.js',
   './js/box-sync.js',
   './js/showdown-import.js',
-  './js/records.js',
-  './js/search.js',
   './js/poke-data.js',
   './js/ui.js',
-  './js/sim.js',
-  './js/sim-panels.js',
-  './js/sim-setup.js',
-  './js/battle-engine.js',
   './js/move-effects.js',
   './manifest.json',
   './icons/icon-192.png',
@@ -68,6 +70,7 @@ const APP_PRECACHE = [
   './data/names_natures_ja.json',
   './data/names_items_ja.json',
   './data/names_abilities_ja.json',
+  './data/meta_top.json',
 ];
 
 // スプライト一覧は scripts/gen-sprite-list.mjs で static/img/ から自動生成して下記に貼る。

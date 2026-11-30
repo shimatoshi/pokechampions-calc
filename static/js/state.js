@@ -1,6 +1,6 @@
 // State layer: app-wide mutable state + session persistence
 // 依存なし（最下層）
-export const pageDirty = { box: true, team: true, records: true };
+export const pageDirty = { box: true, team: true, threats: true };
 export function markDirty(page) { pageDirty[page] = true; }
 
 // currentTeam: calc/box/sim-setup/team が参照する「現在編集中のチーム」

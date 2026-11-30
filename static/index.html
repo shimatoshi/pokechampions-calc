@@ -4,11 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
   <meta name="theme-color" content="#ffffff">
-  <title>ポケチャン ダメ計</title>
+  <title>ポケチャン 編成</title>
   <base id="base-tag">
   <link rel="manifest" href="manifest.json">
   <script src="js/shell.js"></script>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/app.css">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <script>
     const base = document.createElement('base');
@@ -17,26 +18,38 @@
   </script>
 </head>
 <body>
-  <a class="skip-link" href="#page-sim">メイン画面へ</a>
+  <a class="skip-link" href="#page-team">メイン画面へ</a>
   <header class="app-header">
-    <a class="app-brand" href="./" aria-label="ポケチャン ダメ計 ホーム"><span class="brand-mark" aria-hidden="true">◒</span><span>ポケチャン</span></a>
-    <div class="header-actions"><span class="app-version">v61</span><button type="button" id="theme-toggle" class="btn btn-outline" aria-label="表示モードを切り替え">表示</button></div>
+    <a class="app-brand" href="./" aria-label="ポケチャン 編成 ホーム"><span class="brand-mark" aria-hidden="true">◒</span><span>ポケチャン編成</span></a>
+    <button type="button" id="theme-toggle" class="btn btn-sm btn-outline" aria-label="表示モードを切り替え">表示</button>
   </header>
-  <nav aria-label="メインメニュー">
-    <button class="active" data-page="sim" aria-current="page"><span class="nav-label">対戦シミュ</span><span class="nav-short">対戦</span></button>
-    <button data-page="team"><span class="nav-label">編成</span><span class="nav-short">編成</span></button>
-    <button data-page="box"><span class="nav-label">BOX</span><span class="nav-short">BOX</span></button>
-    <button data-page="records"><span class="nav-label">対戦記録</span><span class="nav-short">記録</span></button>
-    <button data-page="calc"><span class="nav-label">ダメージ計算</span><span class="nav-short">計算</span></button>
-    <button data-page="search"><span class="nav-label">検索</span><span class="nav-short">検索</span></button>
-    <button data-page="dex"><span class="nav-label">図鑑</span><span class="nav-short">図鑑</span></button>
+  <nav class="tabbar" aria-label="メインメニュー">
+    <button class="active" data-page="team" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="8" r="2.5"/><circle cx="12" cy="8" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="6" cy="16" r="2.5"/><circle cx="12" cy="16" r="2.5"/><circle cx="18" cy="16" r="2.5"/></svg>
+      <span>編成</span>
+    </button>
+    <button data-page="threats">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+      <span>仮想敵</span>
+    </button>
+    <button data-page="box">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 10h18M10 14h4"/></svg>
+      <span>BOX</span>
+    </button>
+    <button data-page="dex">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>
+      <span>図鑑</span>
+    </button>
+    <button data-page="data">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+      <span>データ</span>
+    </button>
   </nav>
-  <main tabindex="-1" class="page" id="page-calc"></main>
-  <main tabindex="-1" class="page show" id="page-sim"><p class="loading" role="status"><span class="spinner" aria-hidden="true"></span>データを読み込んでいます…</p></main>
+  <main tabindex="-1" class="page show" id="page-team"><p class="loading" role="status"><span class="spinner" aria-hidden="true"></span>データを読み込んでいます…</p></main>
+  <main tabindex="-1" class="page" id="page-threats"></main>
   <main tabindex="-1" class="page" id="page-box"></main>
-  <main tabindex="-1" class="page" id="page-team"></main>
-  <main tabindex="-1" class="page" id="page-records"></main>
-  <main tabindex="-1" class="page" id="page-search"></main>
+  <main tabindex="-1" class="page page-flush" id="page-dex"></main>
+  <main tabindex="-1" class="page" id="page-data"></main>
   <script type="module" src="js/app.js"></script>
   <script src="debug-note.js" data-app="pokechampions-calc"></script>
 </body>
