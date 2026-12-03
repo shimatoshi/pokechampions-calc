@@ -6,6 +6,35 @@ import { pageDirty, restoreCalcSession, makePokemonState, generateUid, currentTe
 import { switchPage, showToast, restoreStateToUI } from './ui.js';
 import { initCalcPage, selectPokemon } from './calc.js';
 
+// ページごとの遅延初期化を一箇所に集約する。
+// ここにページ固有のDOM/DB処理を追加し、init()の分岐を増殖させない。
+const pageInitializers = {
+  sim: async () => (await import('./sim.js')).initSimPage(),
+  team: async () => (await import('./team.js')).initTeamPage(),
+  records: async () => (await import('./records.js')).initRecordsPage(),
+  box: async () => (await import('./box.js')).renderBoxPage(),
+  search: async () => (await import('./search.js')).initSearchPage(),
+};
+
+const pageRefreshers = {
+  team: async () => (await import('./team.js')).renderTeamPage(),
+  records: async () => (await import('./records.js')).renderRecordsPage(),
+  box: async () => (await import('./box.js')).renderBoxPage(),
+};
+
+async function initializePage(page, initialized) {
+  if (!initialized[page] && pageInitializers[page]) {
+    await pageInitializers[page]();
+    initialized[page] = true;
+    pageDirty[page] = false;
+    return;
+  }
+  if (initialized[page] && pageDirty[page] && pageRefreshers[page]) {
+    await pageRefreshers[page]();
+    pageDirty[page] = false;
+  }
+}
+
 async function init() {
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js');
@@ -29,20 +58,7 @@ async function init() {
       const page = btn.dataset.page;
       if (page === 'dex') { toggleDexOverlay(); return; } // 図鑑は通常ページでなくオーバーレイ
       switchPage(page);
-      if (!initialized[page]) {
-        if (page === 'sim')     (await import('./sim.js')).initSimPage();
-        if (page === 'team')    (await import('./team.js')).initTeamPage();
-        if (page === 'records') (await import('./records.js')).initRecordsPage();
-        if (page === 'box')     (await import('./box.js')).renderBoxPage();
-        if (page === 'search')  (await import('./search.js')).initSearchPage();
-        initialized[page] = true;
-        pageDirty[page] = false;
-      } else if (pageDirty[page]) {
-        if (page === 'box')     (await import('./box.js')).renderBoxPage();
-        if (page === 'team')    (await import('./team.js')).renderTeamPage();
-        if (page === 'records') (await import('./records.js')).renderRecordsPage();
-        pageDirty[page] = false;
-      }
+      await initializePage(page, initialized);
     });
   });
 }

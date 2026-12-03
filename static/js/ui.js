@@ -7,20 +7,30 @@ import { DMG } from './damage.js';
 
 // ===== NAVIGATION =====
 export function switchPage(page) {
+  const target = document.getElementById('page-' + page);
+  const button = document.querySelector(`nav button[data-page="${page}"]`);
+  if (!target || !button) return false;
   document.querySelectorAll('.page').forEach(p => p.classList.remove('show'));
   document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-  document.getElementById('page-' + page).classList.add('show');
-  document.querySelector(`nav button[data-page="${page}"]`).classList.add('active');
+  target.classList.add('show');
+  button.classList.add('active');
+  return true;
 }
 
 // ===== TOAST =====
+let toastTimer = null;
 export function showToast(msg) {
-  const t = document.createElement('div');
-  t.style.cssText = 'position:fixed;bottom:60px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;padding:8px 20px;border-radius:20px;font-size:.85rem;z-index:999;opacity:0;transition:opacity .3s';
+  let t = document.getElementById('app-toast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'app-toast';
+    t.style.cssText = 'position:fixed;bottom:60px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;padding:8px 20px;border-radius:20px;font-size:.85rem;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none';
+    document.body.appendChild(t);
+  }
   t.textContent = msg;
-  document.body.appendChild(t);
+  clearTimeout(toastTimer);
   requestAnimationFrame(() => t.style.opacity = '1');
-  setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 2000);
+  toastTimer = setTimeout(() => { t.style.opacity = '0'; }, 2000);
 }
 
 // ===== AUTOCOMPLETE SEARCH =====

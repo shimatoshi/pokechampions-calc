@@ -181,7 +181,7 @@ hr{border:none;border-top:1px solid var(--bg3);margin:8px 0}
 /* --- 行動選択: 両サイド横並び, 技2×2 --- */
 .sim-decide{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
 .sim-decide-col{background:var(--bg2);border-radius:var(--radius);padding:6px}
-.sim-decide-label{font-size:.68rem;font-weight:700;color:var(--fg2);margin-bottom:3px;text-align:center}
+.sim-decide-label{display:flex;align-items:baseline;justify-content:space-between;font-size:.75rem;font-weight:700;color:var(--fg);margin-bottom:5px;padding:0 2px}.sim-decide-label small{font-size:.58rem;color:var(--fg2);font-weight:400}
 .sim-moves-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px}
 .sim-move-skip{grid-column:1 / -1}
 .sim-crit-row{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:.7rem}
@@ -199,6 +199,7 @@ hr{border:none;border-top:1px solid var(--bg3);margin:8px 0}
 .sim-auto-bar{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
 .sim-auto-bar button{flex:none}
 .sim-auto-note{font-size:.58rem;color:var(--fg2);flex:1;min-width:120px}
+.sim-choice-summary{display:grid;grid-template-columns:auto 1fr auto 1fr;align-items:center;gap:6px;background:var(--bg2);border:1px solid var(--bg3);border-radius:var(--radius);padding:6px 8px;margin-bottom:6px;font-size:.68rem}.sim-choice-label{color:var(--fg2);font-size:.6rem;white-space:nowrap}.sim-choice-side{display:flex;align-items:center;gap:5px;min-width:0;padding:4px 6px;border-radius:5px;background:var(--bg)}.sim-choice-side b{font-size:.6rem;color:var(--fg2);white-space:nowrap}.sim-choice-side strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sim-choice-a{border-left:2px solid var(--accent)}.sim-choice-b{border-left:2px solid var(--accent2)}.sim-choice-vs{color:var(--fg2);font-size:.58rem}.sim-ai-tools{margin-bottom:6px;border:1px dashed var(--bg3);border-radius:var(--radius);padding:5px 7px}.sim-ai-tools summary{cursor:pointer;color:var(--fg2);font-size:.68rem;font-weight:700}.sim-ai-tools .sim-auto-bar{margin:6px 0 0}
 .sim-hp-bar{height:10px;background:var(--bg);border-radius:5px;overflow:hidden;margin:4px 0}
 .sim-hp-fill{height:100%;border-radius:5px;transition:width .3s}
 .sim-hp-fill.hp-high{background:var(--ok)}
@@ -278,4 +279,5 @@ hr{border:none;border-top:1px solid var(--bg3);margin:8px 0}
   .dmg-result{padding:16px 12px}
   #calc-results .dmg-result:first-child{position:sticky;top:50px;z-index:8;box-shadow:0 5px 14px rgba(0,0,0,.45)}
   .sim-move-btn,.sim-hp-btns button,.btn{min-height:42px}
+  .sim-decide{display:flex;flex-direction:column;gap:6px}.sim-decide-col{padding:9px}.sim-choice-summary{grid-template-columns:1fr auto 1fr;gap:4px}.sim-choice-label{grid-column:1 / -1}.sim-choice-vs{grid-row:2}.sim-choice-side{min-height:34px}
 }

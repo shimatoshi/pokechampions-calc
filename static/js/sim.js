@@ -38,6 +38,34 @@ export function startBattle() {
   renderBattle();
 }
 
+// 両者の行動を手動で指定する対戦検証器。AIは補助機能であり、通常操作の主役ではない。
+function actionLabel(side) {
+  const act = battle?.actions?.[side];
+  if (!act) return '未選択';
+  if (act.type === 'move') return `技: ${ja('moves', act.move) || act.move}`;
+  if (act.type === 'switch') {
+    const poke = parties[side][selection[side][act.to]];
+    return `交代: ${ja('pokemon', poke?.name) || poke?.name || '不明'}`;
+  }
+  if (act.type === 'skip') return '行動なし';
+  return '未選択';
+}
+
+function renderChoiceSummary() {
+  return `<div class="sim-choice-summary" id="sim-choice-summary">
+    <span class="sim-choice-label">次のターン</span>
+    <span class="sim-choice-side sim-choice-a"><b>自分</b><strong>${esc(actionLabel('a'))}</strong></span>
+    <span class="sim-choice-vs">VS</span>
+    <span class="sim-choice-side sim-choice-b"><b>相手</b><strong>${esc(actionLabel('b'))}</strong></span>
+  </div>`;
+}
+
+function updateChoiceSummary() {
+  const el = document.getElementById('sim-choice-summary');
+  if (!el) return;
+  el.outerHTML = renderChoiceSummary();
+}
+
 // 手動調整パネルの開閉状態 (renderBattleは頻繁に呼ばれるため、閉じ直されないよう保持)
 let manualPanelOpen = false;
 let sideDetailOpen = { a: false, b: false }; // HP調整・威力補正の折りたたみ
@@ -53,20 +81,23 @@ export function renderBattle() {
     </div>
     <div class="sim-decide">
       <div class="sim-decide-col">
-        <div class="sim-decide-label">自分の技</div>
+        <div class="sim-decide-label"><span>自分の行動</span><small>手動で選択</small></div>
         ${renderSideMoves('a')}
       </div>
       <div class="sim-decide-col">
-        <div class="sim-decide-label">相手の技</div>
+        <div class="sim-decide-label"><span>相手の行動</span><small>手動で再現</small></div>
         ${renderSideMoves('b')}
       </div>
     </div>
+    ${renderChoiceSummary()}
     <div class="sim-result" id="sim-result">${renderLastTurn()}</div>
-    <div class="sim-auto-bar">
-      <button class="btn btn-sm btn-outline" id="sim-auto1" style="color:var(--accent2);border-color:var(--accent2)">🤖 1ターン自動</button>
-      <button class="btn btn-sm btn-outline" id="sim-autoend" style="color:var(--accent2);border-color:var(--accent2)">⏩ 決着まで自動</button>
-      <span class="sim-auto-note">両者を貪欲AI(最大ダメージ/瀕死で交代)で自動進行。いつでも手動で介入可</span>
-    </div>
+    <details class="sim-ai-tools"><summary>🤖 AI補助（任意・両者を自動進行）</summary>
+      <div class="sim-auto-bar">
+        <button class="btn btn-sm btn-outline" id="sim-auto1" style="color:var(--accent2);border-color:var(--accent2)">1ターン自動</button>
+        <button class="btn btn-sm btn-outline" id="sim-autoend" style="color:var(--accent2);border-color:var(--accent2)">決着まで自動</button>
+        <span class="sim-auto-note">通常は両者の行動を手動指定します。</span>
+      </div>
+    </details>
     <div class="sim-actions">
       <button class="btn btn-sm" id="sim-exec" style="background:var(--accent);flex:2">ターン実行</button>
       <button class="btn btn-sm btn-outline" id="sim-eot">EOT処理</button>
@@ -138,7 +169,7 @@ export function renderBattle() {
   });
 
   // In-battle field effects (weather / terrain / trick room / gravity / tailwind)
-  wireFieldPanel();
+  wireFieldPanel(renderBattle);
   wireHazardPanel();
 
   // HP adjust
@@ -159,38 +190,7 @@ export function renderBattle() {
     });
   }
 
-  // Move/switch selection
-  for (const s of ['a','b']) {
-    document.querySelectorAll(`.sim-act-btn[data-side="${s}"]`).forEach(btn => {
-      btn.addEventListener('click', () => {
-        // 選択済みの技を再タップ → 行動なしに戻す（トグル）
-        const cur = battle.actions[s];
-        if (btn.dataset.type === 'move' && cur?.type === 'move' && cur.move === btn.dataset.move) {
-          battle.actions[s] = { type: 'skip' };
-          document.querySelectorAll(`.sim-act-btn[data-side="${s}"]`).forEach(b => b.classList.remove('selected'));
-          document.querySelector(`.sim-act-btn[data-side="${s}"][data-type="skip"]`)?.classList.add('selected');
-          return;
-        }
-        document.querySelectorAll(`.sim-act-btn[data-side="${s}"]`).forEach(b => b.classList.remove('selected'));
-        btn.classList.add('selected');
-        if (btn.dataset.type === 'move') {
-          battle.actions[s] = { type: 'move', move: btn.dataset.move };
-          // Update BP field to selected move's base BP (reset override)
-          const md = DATA.moves[btn.dataset.move];
-          battle.mod[s].bp = null;
-          battle.mod[s].hits = null;
-          const bpEl = document.querySelector(`.sim-mod-bp[data-side="${s}"]`);
-          if (bpEl) bpEl.value = md?.bp || 0;
-        } else if (btn.dataset.type === 'switch') {
-          battle.actions[s] = { type: 'switch', to: parseInt(btn.dataset.to) };
-        } else if (btn.dataset.type === 'skip') {
-          battle.actions[s] = { type: 'skip' };
-        } else {
-          battle.actions[s] = null;
-        }
-      });
-    });
-  }
+  wireActionSelection();
 
   // Crit / roll mode
   document.querySelectorAll('.sim-crit').forEach(el => {
@@ -315,6 +315,45 @@ export function renderBattle() {
       }]);
     });
   });
+}
+
+function wireActionSelection() {
+  for (const side of ['a', 'b']) {
+    document.querySelectorAll(`.sim-act-btn[data-side="${side}"]`).forEach(btn => {
+      btn.addEventListener('click', () => {
+        const current = battle.actions[side];
+
+        // 選択済みの技を再タップすると「行動なし」に戻す。
+        if (btn.dataset.type === 'move' && current?.type === 'move' && current.move === btn.dataset.move) {
+          battle.actions[side] = { type: 'skip' };
+          document.querySelectorAll(`.sim-act-btn[data-side="${side}"]`).forEach(b => b.classList.remove('selected'));
+          document.querySelector(`.sim-act-btn[data-side="${side}"][data-type="skip"]`)?.classList.add('selected');
+          updateChoiceSummary();
+          return;
+        }
+
+        document.querySelectorAll(`.sim-act-btn[data-side="${side}"]`).forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+
+        if (btn.dataset.type === 'move') {
+          battle.actions[side] = { type: 'move', move: btn.dataset.move };
+          // 技を変えたら威力補正・連続技の手動指定を初期化する。
+          const move = DATA.moves[btn.dataset.move];
+          battle.mod[side].bp = null;
+          battle.mod[side].hits = null;
+          const bpEl = document.querySelector(`.sim-mod-bp[data-side="${side}"]`);
+          if (bpEl) bpEl.value = move?.bp || 0;
+        } else if (btn.dataset.type === 'switch') {
+          battle.actions[side] = { type: 'switch', to: parseInt(btn.dataset.to) };
+        } else if (btn.dataset.type === 'skip') {
+          battle.actions[side] = { type: 'skip' };
+        } else {
+          battle.actions[side] = null;
+        }
+        updateChoiceSummary();
+      });
+    });
+  }
 }
 
 // 対戦中の個体をそのままBOXへ (「シミュ回してこいつ欲しい」→即保存の導線)

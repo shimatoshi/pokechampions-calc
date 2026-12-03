@@ -14,12 +14,33 @@
   var KEY = 'debugnote.' + APP;
   var POS = (script && script.dataset.pos) || 'right'; // right | left
 
-  function load() { return localStorage.getItem(KEY) || ''; }
+  function load() {
+    try { return localStorage.getItem(KEY) || ''; }
+    catch (_) { return ''; }
+  }
   function count() { var s = load(); return s ? s.trim().split('\n').length : 0; }
   function append(text) {
     var entry = JSON.stringify({ ts: new Date().toISOString(), app: APP, url: location.pathname + location.hash, note: text });
-    localStorage.setItem(KEY, load() + entry + '\n');
+    try { localStorage.setItem(KEY, load() + entry + '\n'); }
+    catch (_) { alert('デバッグノートを保存できません（localStorageが利用できません）'); }
   }
+
+  // 発行しなくても内部保存分を確認できるよう、読み取りAPIを公開する。
+  // 開発者コンソール: __debugNote.entries() / __debugNote.raw()
+  function entries() {
+    return load().split('\n').filter(Boolean).map(function (line) {
+      try { return JSON.parse(line); } catch (_) { return { raw: line }; }
+    });
+  }
+  window.__debugNote = {
+    app: APP,
+    key: KEY,
+    raw: load,
+    entries: entries,
+    count: count,
+    clear: function () { try { localStorage.removeItem(KEY); } catch (_) {} refresh(); },
+    publish: publish,
+  };
 
   function publish() {
     var data = load();

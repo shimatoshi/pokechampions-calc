@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ダメ計 UIプロトタイプ</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">POKÉMON CHAMPIONS</p>
+      <h1>ダメージ計算</h1>
+    </div>
+    <button class="ghost" id="reset">リセット</button>
+  </header>
+
+  <nav class="app-nav" aria-label="アプリメニュー">
+    <button class="app-nav-item active" data-page="calc">⚔<span>ダメ計</span></button>
+    <button class="app-nav-item" data-page="battle">⚡<span>対戦</span></button>
+    <button class="app-nav-item" data-page="box">▣<span>BOX</span></button>
+    <button class="app-nav-item" data-page="team">♟<span>編成</span></button>
+    <button class="app-nav-item" data-page="records">◷<span>記録</span></button>
+    <button class="app-nav-item" data-page="dex">⌕<span>図鑑</span></button>
+  </nav>
+
+  <main id="calc-page">
+    <section class="mode-switch" aria-label="計算モード">
+      <button class="mode active" data-mode="single">1回の攻撃</button>
+      <button class="mode" data-mode="chain">連続攻撃を検証</button>
+    </section>
+
+    <section class="matchup" aria-label="対戦条件">
+      <article class="fighter attacker">
+        <div class="section-label"><span class="role-dot red"></span>攻撃側</div>
+        <button class="fighter-select" data-picker="attacker">
+          <span class="sprite">🔥</span>
+          <span class="fighter-name"><strong id="attacker-name">リザードン</strong><small>おくびょう / いのちのたま</small></span>
+          <span class="chevron">›</span>
+        </button>
+        <div class="mini-stats"><span>HP 153</span><span>特攻 161</span><span>素早さ 167</span></div>
+        <button class="link" data-expand="attacker-detail">努力値・性格・特性を編集</button>
+      </article>
+
+      <button class="swap" id="swap" title="攻守を入れ替える">⇄</button>
+
+      <article class="fighter defender">
+        <div class="section-label"><span class="role-dot blue"></span>防御側</div>
+        <button class="fighter-select" data-picker="defender">
+          <span class="sprite">🌱</span>
+          <span class="fighter-name"><strong id="defender-name">フシギバナ</strong><small>ずぶとい / たべのこし</small></span>
+          <span class="chevron">›</span>
+        </button>
+        <div class="mini-stats"><span>HP 187</span><span>特防 142</span><span>残HP 100%</span></div>
+        <button class="link" data-expand="defender-detail">努力値・性格・特性を編集</button>
+      </article>
+    </section>
+
+    <section class="moves card">
+      <div class="card-heading"><div><p class="eyebrow">ATTACK MOVE</p><h2>技を選ぶ</h2></div><span class="hint">タップで結果を切替</span></div>
+      <div class="move-tabs" role="tablist">
+        <button class="move-tab active" data-move="かえんほうしゃ"><span>🔥</span><b>かえんほうしゃ</b><small>特殊 / 威力 90</small></button>
+        <button class="move-tab" data-move="だいもんじ"><span>🔥</span><b>だいもんじ</b><small>特殊 / 威力 110</small></button>
+        <button class="move-tab" data-move="エアスラッシュ"><span>🌪️</span><b>エアスラッシュ</b><small>特殊 / 威力 75</small></button>
+        <button class="move-tab" data-move="ソーラービーム"><span>☀️</span><b>ソーラービーム</b><small>特殊 / 威力 120</small></button>
+      </div>
+      <div class="move-context"><span id="selected-move">かえんほうしゃ</span><span>タイプ一致</span><span>命中 100</span><button class="link" data-expand="move-detail">技の条件を編集</button></div>
+    </section>
+
+    <section class="result card" id="result">
+      <div class="result-top"><div><p class="eyebrow">RESULT</p><h2 id="result-title">かえんほうしゃ → フシギバナ</h2></div><span class="status possible" id="ko-badge">乱数KO</span></div>
+      <div class="hero-result"><strong id="damage-range">72〜86%</strong><span id="damage-hp">135〜161 ダメージ / HP 187</span></div>
+      <div class="hp-track"><span id="hp-bar" style="width: 20%"></span></div>
+      <div class="result-note"><span id="ko-detail">2発で確定KO</span><span id="roll-detail">乱数16通りを計算</span></div>
+      <div class="result-grid">
+        <div><small>最低乱数</small><b>135</b></div><div><small>最高乱数</small><b>161</b></div><div><small>残りHP</small><b id="remaining">26〜52</b></div>
+      </div>
+      <details class="breakdown"><summary>計算の内訳を表示</summary><div class="breakdown-body"><p>特攻 161 × 技威力 90</p><p>タイプ一致 ×1.5 / 効果ばつぐん ×2</p><p>天候・持ち物・乱数を反映</p></div></details>
+    </section>
+
+    <section class="compare card">
+      <div class="card-heading"><div><p class="eyebrow">QUICK COMPARE</p><h2>技の比較</h2></div><span class="hint">同じ条件</span></div>
+      <button class="compare-row active"><span>🔥</span><strong>かえんほうしゃ</strong><span>135〜161</span><b>72〜86%</b><i>乱数KO</i></button>
+      <button class="compare-row"><span>🔥</span><strong>だいもんじ</strong><span>165〜194</span><b>88〜104%</b><i class="safe">確定KO</i></button>
+      <button class="compare-row"><span>🌪️</span><strong>エアスラッシュ</strong><span>98〜115</span><b>52〜61%</b><i>2発</i></button>
+    </section>
+
+    <section class="advanced">
+      <button class="accordion" data-target="field-panel"><span><em>⚙</em><strong>フィールド条件</strong><small id="field-summary">通常 / シングル</small></span><b>＋</b></button>
+      <div class="accordion-panel" id="field-panel"><div class="option-grid"><label>天候<select id="weather"><option>なし</option><option>はれ</option><option>あめ</option><option>すなあらし</option></select></label><label>フィールド<select><option>なし</option><option>エレキ</option><option>グラス</option></select></label></div><div class="checks"><label><input type="checkbox" id="double"> ダブル</label><label><input type="checkbox"> リフレクター</label><label><input type="checkbox"> ひかりのかべ</label><label><input type="checkbox"> 急所</label></div></div>
+      <button class="accordion" data-target="attacker-detail"><span><em>⚔</em><strong>攻撃側の詳細</strong><small>努力値 0 / 66 ・ ランク補正 ±0</small></span><b>＋</b></button>
+      <div class="accordion-panel" id="attacker-detail"><div class="option-grid"><label>特攻努力値<input type="number" value="0" min="0" max="32"></label><label>特攻ランク<select><option>±0</option><option>＋1</option><option>＋2</option><option>−1</option></select></label></div><div class="checks"><label><input type="checkbox"> テラスタル</label><label><input type="checkbox"> 急所</label></div></div>
+      <button class="accordion" data-target="defender-detail"><span><em>🛡</em><strong>防御側の詳細</strong><small>努力値 0 / 66 ・ 現在HP 100%</small></span><b>＋</b></button>
+      <div class="accordion-panel" id="defender-detail"><div class="option-grid"><label>現在HP<input type="number" value="187" min="0"></label><label>特防ランク<select><option>±0</option><option>＋1</option><option>＋2</option><option>−1</option></select></label></div><div class="checks"><label><input type="checkbox" checked> 持ち物の効果</label><label><input type="checkbox"> ばけのかわ</label></div></div>
+      <button class="accordion" data-target="move-detail"><span><em>✦</em><strong>技の詳細</strong><small>追加効果・威力補正</small></span><b>＋</b></button>
+      <div class="accordion-panel" id="move-detail"><div class="checks"><label><input type="checkbox"> 威力補正を無視</label><label><input type="checkbox"> 追加効果を表示</label></div></div>
+    </section>
+  </main>
+  <main class="sub-page" id="battle-page">
+    <div id="battle-setup">
+      <div class="page-intro"><p class="eyebrow">BATTLE SIMULATOR</p><h2>対戦</h2><p>編成を選び、ターンごとの行動とダメージを確認します。</p></div>
+      <section class="sub-hero card"><div><span class="status possible">練習対戦</span><h3>自分のチーム vs 相手チーム</h3><p>対面と技選択の流れを確認するプロトタイプです。</p></div><button class="btn" id="start-battle">対戦を始める</button></section>
+      <section class="card menu-card"><button class="menu-row prototype-action"><span>＋</span><b>自分の編成</b><small>チーム1 / 4体登録済み</small>›</button><button class="menu-row prototype-action"><span>?</span><b>相手の編成</b><small>仮想敵パーティを選択</small>›</button></section>
+    </div>
+    <div id="battle-screen" class="battle-screen hidden">
+      <div class="battle-head"><div><p class="eyebrow">TURN <span id="turn-number">1</span></p><h2>対戦中</h2></div><button class="ghost" id="end-battle">終了</button></div>
+      <section class="battle-field card">
+        <div class="battle-meta"><span>シングル</span><span id="battle-weather">通常</span></div>
+        <div class="battle-side enemy-side"><div class="battle-name-row"><b id="enemy-name">ミミッキュ</b><small>Lv.50　持ち物不明</small></div><div class="hp-label"><span>HP</span><b id="enemy-hp-text">100%</b></div><div class="battle-hp"><span id="enemy-hp" style="width:100%"></span></div><div class="battle-sprite">👻</div></div>
+        <div class="battle-divider"><span>VS</span></div>
+        <div class="battle-side player-side"><div class="battle-sprite">🔥</div><div class="battle-name-row"><b id="player-name">リザードン</b><small>Lv.50　HP 153 / 153</small></div><div class="hp-label"><span>HP</span><b id="player-hp-text">100%</b></div><div class="battle-hp"><span id="player-hp" style="width:100%"></span></div></div>
+      </section>
+      <section class="card action-panel"><div class="action-heading"><div><p class="eyebrow">YOUR ACTION</p><h3 id="action-title">技を選択</h3></div><span class="hint">相手の行動は自動</span></div><div class="battle-moves"><button class="battle-move battle-action" data-damage="31">🔥<span><b>かえんほうしゃ</b><small>特殊 / 威力90</small></span></button><button class="battle-move battle-action" data-damage="42">🔥<span><b>だいもんじ</b><small>特殊 / 威力110</small></span></button><button class="battle-move battle-action" data-damage="24">🌪️<span><b>エアスラッシュ</b><small>特殊 / 威力75</small></span></button><button class="battle-move battle-action" data-damage="45">☀️<span><b>ソーラービーム</b><small>特殊 / 威力120</small></span></button></div><div class="switch-row"><button class="switch-btn battle-action" data-switch="カメックス">🔄 カメックスに交代</button><button class="switch-btn battle-action" data-switch="サーナイト">🔄 サーナイトに交代</button></div></section>
+      <section class="card battle-log-card"><div class="card-heading"><h2>対戦ログ</h2><button class="link" id="clear-log">消去</button></div><div id="battle-log" class="battle-log"><p>対戦を開始しました。行動を選択してください。</p></div></section>
+    </div>
+  </main>
+  <main class="sub-page" id="box-page">
+    <div class="page-intro"><p class="eyebrow">POKÉMON BOX</p><h2>BOX</h2><p>保存した個体・ダメ計・仮想敵をまとめて管理します。</p></div>
+    <section class="box-summary card"><div><strong>12</strong><small>登録個体</small></div><div><strong>8</strong><small>保存ダメ計</small></div><div><strong>3</strong><small>仮想敵</small></div></section>
+    <section class="card menu-card"><button class="menu-row prototype-action"><span>＋</span><b>個体を追加</b><small>図鑑から選択</small>›</button><button class="menu-row prototype-action"><span>⚔</span><b>保存したダメ計</b><small>条件を復元して再計算</small>›</button><button class="menu-row prototype-action"><span>☷</span><b>仮想敵リスト</b><small>対策対象を管理</small>›</button></section>
+  </main>
+  <main class="sub-page" id="team-page">
+    <div class="page-intro"><p class="eyebrow">TEAM BUILDER</p><h2>編成</h2><p>チームを組み、選択した個体をダメ計・対戦へ渡します。</p></div>
+    <section class="card team-preview"><div class="team-slots"><span>🔥</span><span>🌱</span><span>💧</span><span>⚡</span><span>＋</span><span>＋</span></div><h3>チーム1</h3><p>4 / 6体登録済み</p><button class="btn prototype-action">チームを編集</button></section>
+    <section class="card menu-card"><button class="menu-row prototype-action"><span>⚔</span><b>このチームでダメ計</b><small>攻撃・防御側へ読み込む</small>›</button><button class="menu-row prototype-action"><span>＋</span><b>新しいチーム</b><small>空の編成を作成</small>›</button></section>
+  </main>
+  <main class="sub-page" id="records-page">
+    <div class="page-intro"><p class="eyebrow">BATTLE RECORDS</p><h2>記録</h2><p>対戦ログと、あとで見返したい計算結果を確認します。</p></div>
+    <section class="card menu-card"><button class="menu-row prototype-action"><span>◷</span><b>最近の対戦</b><small>まだ記録はありません</small>›</button><button class="menu-row prototype-action"><span>▤</span><b>ダメ計履歴</b><small>直近の計算結果を一覧</small>›</button></section>
+  </main>
+  <main class="sub-page" id="dex-page">
+    <div class="page-intro"><p class="eyebrow">POKÉDEX</p><h2>図鑑</h2><p>ポケモンや技を探し、BOX・編成・ダメ計へ追加します。</p></div>
+    <section class="card dex-search"><input type="search" placeholder="ポケモン名・技名で検索"><div class="dex-chips"><button class="chip prototype-action">ポケモン</button><button class="chip prototype-action">技</button><button class="chip prototype-action">特性</button><button class="chip prototype-action">タイプ</button></div></section>
+    <section class="card menu-card"><button class="menu-row prototype-action"><span>🔎</span><b>検索結果を表示</b><small>315体のポケモン</small>›</button></section>
+  </main>
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>

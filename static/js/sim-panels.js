@@ -1,9 +1,6 @@
 // Pokemon Champions - Battle Simulator: 手動調整パネル (フィールド効果 / 設置技)
 // sim.js から分離。描画(renderXxx)とイベント配線(wireXxx)のペア。
-// 変更後の再描画のため renderBattle を sim.js から参照する（循環importだが
-// 呼び出しはハンドラ内=遅延評価なので安全）。
 import { field, fieldTurns, hazards, simOptions, SCREEN_JA, weatherRockTurns, addLog } from './battle-engine.js';
-import { renderBattle } from './sim.js';
 
 // ===== FIELD PANEL (天候/フィールド/トリル/重力/追い風/壁/自動判定オプション) =====
 export function renderFieldPanel() {
@@ -39,20 +36,20 @@ export function renderFieldPanel() {
   </div>`;
 }
 
-export function wireFieldPanel() {
+export function wireFieldPanel(onChange = () => {}) {
   const wEl = document.getElementById('sim-weather-b');
   const tEl = document.getElementById('sim-terrain-b');
   if (wEl) { wEl.value = field.weather; wEl.addEventListener('change', e => {
     field.weather = e.target.value;
     fieldTurns.weather = field.weather ? weatherRockTurns('weather') : 0;
     addLog(`天候: ${e.target.options[e.target.selectedIndex].text}${fieldTurns.weather?` (${fieldTurns.weather}T)`:''}`);
-    renderBattle();
+    onChange();
   }); }
   if (tEl) { tEl.value = field.terrain; tEl.addEventListener('change', e => {
     field.terrain = e.target.value;
     fieldTurns.terrain = field.terrain ? weatherRockTurns('terrain') : 0;
     addLog(`フィールド: ${e.target.options[e.target.selectedIndex].text}${fieldTurns.terrain?` (${fieldTurns.terrain}T)`:''}`);
-    renderBattle();
+    onChange();
   }); }
   document.querySelectorAll('.sim-field-toggle').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -67,7 +64,7 @@ export function wireFieldPanel() {
         fieldTurns[k][s] = on(fieldTurns[k][s]);
         addLog(`${s==='a'?'自分':'相手'}側の${SCREEN_JA[k]} ${fieldTurns[k][s]>0?'展開 (5T)':'解除'}`);
       }
-      renderBattle();
+      onChange();
     });
   });
   document.getElementById('sim-opt-acc')?.addEventListener('change', e => { simOptions.autoAccuracy = e.target.checked; });
