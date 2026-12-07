@@ -2,8 +2,8 @@
  "source": "https://champs.pokedb.tokyo/pokemon/list?season=9&rule=0",
  "season": 9,
  "rule": "シングル",
- "updated": "2026/12/6 16:18",
- "fetched_at": "2026-12-06 18:08",
+ "updated": "2026/12/7 14:24",
+ "fetched_at": "2026-12-07 19:11",
  "pokemon": [
   {
    "rank": 1,
@@ -14,6 +14,13 @@
   },
   {
    "rank": 2,
+   "id": "0445-00",
+   "ja": "ガブリアス",
+   "name": "Garchomp",
+   "icon": "img/garchomp.webp"
+  },
+  {
+   "rank": 3,
    "id": "0768-00",
    "ja": "グソクムシャ",
    "name": null,
@@ -22,13 +29,6 @@
     "Bug",
     "Water"
    ]
-  },
-  {
-   "rank": 3,
-   "id": "0445-00",
-   "ja": "ガブリアス",
-   "name": "Garchomp",
-   "icon": "img/garchomp.webp"
   },
   {
    "rank": 4,
@@ -121,17 +121,17 @@
   },
   {
    "rank": 14,
-   "id": "0902-00",
-   "ja": "イダイトウ (オス)",
-   "name": "Basculegion",
-   "icon": "img/basculegion.webp"
-  },
-  {
-   "rank": 15,
    "id": "0823-00",
    "ja": "アーマーガア",
    "name": "Corviknight",
    "icon": "img/corviknight.webp"
+  },
+  {
+   "rank": 15,
+   "id": "0902-00",
+   "ja": "イダイトウ (オス)",
+   "name": "Basculegion",
+   "icon": "img/basculegion.webp"
   },
   {
    "rank": 16,
@@ -180,13 +180,6 @@
   },
   {
    "rank": 22,
-   "id": "0658-01",
-   "ja": "ゲッコウガ:きずな",
-   "name": "Greninja",
-   "icon": "img/greninja.webp"
-  },
-  {
-   "rank": 23,
    "id": "0335-00",
    "ja": "ザングース",
    "name": null,
@@ -194,6 +187,13 @@
    "types": [
     "Normal"
    ]
+  },
+  {
+   "rank": 23,
+   "id": "0658-01",
+   "ja": "ゲッコウガ:きずな",
+   "name": "Greninja",
+   "icon": "img/greninja.webp"
   },
   {
    "rank": 24,
@@ -263,10 +263,10 @@
   },
   {
    "rank": 32,
-   "id": "0479-02",
-   "ja": "ウォッシュロトム",
-   "name": "Rotom-Wash",
-   "icon": "img/rotom-wash.webp"
+   "id": "0154-00",
+   "ja": "メガニウム",
+   "name": "Meganium",
+   "icon": "img/meganium.webp"
   },
   {
    "rank": 33,
@@ -277,10 +277,10 @@
   },
   {
    "rank": 34,
-   "id": "0154-00",
-   "ja": "メガニウム",
-   "name": "Meganium",
-   "icon": "img/meganium.webp"
+   "id": "0479-02",
+   "ja": "ウォッシュロトム",
+   "name": "Rotom-Wash",
+   "icon": "img/rotom-wash.webp"
   },
   {
    "rank": 35,
@@ -298,24 +298,24 @@
   },
   {
    "rank": 37,
-   "id": "0212-00",
-   "ja": "ハッサム",
-   "name": "Scizor",
-   "icon": "img/scizor.webp"
-  },
-  {
-   "rank": 38,
    "id": "0983-00",
    "ja": "ドドゲザン",
    "name": "Kingambit",
    "icon": "img/kingambit.webp"
   },
   {
-   "rank": 39,
+   "rank": 38,
    "id": "0706-01",
    "ja": "ヌメルゴン (ヒスイ)",
    "name": "Goodra-Hisui",
    "icon": "img/goodra-hisui.webp"
+  },
+  {
+   "rank": 39,
+   "id": "0212-00",
+   "ja": "ハッサム",
+   "name": "Scizor",
+   "icon": "img/scizor.webp"
   },
   {
    "rank": 40,
@@ -326,13 +326,6 @@
   },
   {
    "rank": 41,
-   "id": "0970-00",
-   "ja": "キラフロル",
-   "name": "Glimmora",
-   "icon": "img/glimmora.webp"
-  },
-  {
-   "rank": 42,
    "id": "0474-00",
    "ja": "ポリゴンＺ",
    "name": null,
@@ -340,6 +333,13 @@
    "types": [
     "Normal"
    ]
+  },
+  {
+   "rank": 42,
+   "id": "0970-00",
+   "ja": "キラフロル",
+   "name": "Glimmora",
+   "icon": "img/glimmora.webp"
   },
   {
    "rank": 43,
@@ -357,20 +357,6 @@
   },
   {
    "rank": 45,
-   "id": "0398-00",
-   "ja": "ムクホーク",
-   "name": "Staraptor",
-   "icon": "img/staraptor.webp"
-  },
-  {
-   "rank": 46,
-   "id": "0260-00",
-   "ja": "ラグラージ",
-   "name": "Swampert",
-   "icon": "img/swampert.webp"
-  },
-  {
-   "rank": 47,
    "id": "0876-00",
    "ja": "イエッサン (オス)",
    "name": null,
@@ -381,25 +367,39 @@
    ]
   },
   {
+   "rank": 46,
+   "id": "0260-00",
+   "ja": "ラグラージ",
+   "name": "Swampert",
+   "icon": "img/swampert.webp"
+  },
+  {
+   "rank": 47,
+   "id": "0398-00",
+   "ja": "ムクホーク",
+   "name": "Staraptor",
+   "icon": "img/staraptor.webp"
+  },
+  {
    "rank": 48,
-   "id": "0026-00",
-   "ja": "ライチュウ",
-   "name": "Raichu",
-   "icon": "img/raichu.webp"
-  },
-  {
-   "rank": 49,
-   "id": "0670-05",
-   "ja": "フラエッテ:永遠",
-   "name": "Floette-Eternal",
-   "icon": "img/floette-eternal.webp"
-  },
-  {
-   "rank": 50,
    "id": "0199-01",
    "ja": "ヤドキング (ガラル)",
    "name": "Slowking-Galar",
    "icon": "img/slowking-galar.webp"
+  },
+  {
+   "rank": 49,
+   "id": "0937-00",
+   "ja": "ソウブレイズ",
+   "name": "Ceruledge",
+   "icon": "img/ceruledge.webp"
+  },
+  {
+   "rank": 50,
+   "id": "0026-00",
+   "ja": "ライチュウ",
+   "name": "Raichu",
+   "icon": "img/raichu.webp"
   }
  ]
 }
