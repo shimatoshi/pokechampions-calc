@@ -2,8 +2,8 @@
  "source": "https://champs.pokedb.tokyo/pokemon/list?season=9&rule=0",
  "season": 9,
  "rule": "シングル",
- "updated": "2026/12/7 14:24",
- "fetched_at": "2026-12-07 19:11",
+ "updated": "2026/12/8 16:25",
+ "fetched_at": "2026-12-08 21:03",
  "pokemon": [
   {
    "rank": 1,
@@ -54,16 +54,6 @@
   },
   {
    "rank": 6,
-   "id": "0812-00",
-   "ja": "ゴリランダー",
-   "name": null,
-   "icon": "img/meta/0812-00.png",
-   "types": [
-    "Grass"
-   ]
-  },
-  {
-   "rank": 7,
    "id": "0373-00",
    "ja": "ボーマンダ",
    "name": null,
@@ -71,6 +61,16 @@
    "types": [
     "Dragon",
     "Flying"
+   ]
+  },
+  {
+   "rank": 7,
+   "id": "0812-00",
+   "ja": "ゴリランダー",
+   "name": null,
+   "icon": "img/meta/0812-00.png",
+   "types": [
+    "Grass"
    ]
   },
   {
@@ -89,6 +89,13 @@
   },
   {
    "rank": 10,
+   "id": "0149-00",
+   "ja": "カイリュー",
+   "name": "Dragonite",
+   "icon": "img/dragonite.webp"
+  },
+  {
+   "rank": 11,
    "id": "0380-00",
    "ja": "ラティアス",
    "name": null,
@@ -97,13 +104,6 @@
     "Dragon",
     "Psychic"
    ]
-  },
-  {
-   "rank": 11,
-   "id": "0149-00",
-   "ja": "カイリュー",
-   "name": "Dragonite",
-   "icon": "img/dragonite.webp"
   },
   {
    "rank": 12,
@@ -222,13 +222,6 @@
   },
   {
    "rank": 27,
-   "id": "0257-00",
-   "ja": "バシャーモ",
-   "name": "Blaziken",
-   "icon": "img/blaziken.webp"
-  },
-  {
-   "rank": 28,
    "id": "0815-00",
    "ja": "エースバーン",
    "name": null,
@@ -236,6 +229,13 @@
    "types": [
     "Fire"
    ]
+  },
+  {
+   "rank": 28,
+   "id": "0257-00",
+   "ja": "バシャーモ",
+   "name": "Blaziken",
+   "icon": "img/blaziken.webp"
   },
   {
    "rank": 29,
@@ -246,6 +246,13 @@
   },
   {
    "rank": 30,
+   "id": "0094-00",
+   "ja": "ゲンガー",
+   "name": "Gengar",
+   "icon": "img/gengar.webp"
+  },
+  {
+   "rank": 31,
    "id": "0977-00",
    "ja": "ヘイラッシャ",
    "name": null,
@@ -253,13 +260,6 @@
    "types": [
     "Water"
    ]
-  },
-  {
-   "rank": 31,
-   "id": "0094-00",
-   "ja": "ゲンガー",
-   "name": "Gengar",
-   "icon": "img/gengar.webp"
   },
   {
    "rank": 32,
@@ -326,6 +326,13 @@
   },
   {
    "rank": 41,
+   "id": "0970-00",
+   "ja": "キラフロル",
+   "name": "Glimmora",
+   "icon": "img/glimmora.webp"
+  },
+  {
+   "rank": 42,
    "id": "0474-00",
    "ja": "ポリゴンＺ",
    "name": null,
@@ -333,13 +340,6 @@
    "types": [
     "Normal"
    ]
-  },
-  {
-   "rank": 42,
-   "id": "0970-00",
-   "ja": "キラフロル",
-   "name": "Glimmora",
-   "icon": "img/glimmora.webp"
   },
   {
    "rank": 43,
@@ -350,13 +350,6 @@
   },
   {
    "rank": 44,
-   "id": "0861-00",
-   "ja": "オーロンゲ",
-   "name": "Grimmsnarl",
-   "icon": "img/grimmsnarl.webp"
-  },
-  {
-   "rank": 45,
    "id": "0876-00",
    "ja": "イエッサン (オス)",
    "name": null,
@@ -367,39 +360,46 @@
    ]
   },
   {
+   "rank": 45,
+   "id": "0861-00",
+   "ja": "オーロンゲ",
+   "name": "Grimmsnarl",
+   "icon": "img/grimmsnarl.webp"
+  },
+  {
    "rank": 46,
-   "id": "0260-00",
-   "ja": "ラグラージ",
-   "name": "Swampert",
-   "icon": "img/swampert.webp"
-  },
-  {
-   "rank": 47,
-   "id": "0398-00",
-   "ja": "ムクホーク",
-   "name": "Staraptor",
-   "icon": "img/staraptor.webp"
-  },
-  {
-   "rank": 48,
    "id": "0199-01",
    "ja": "ヤドキング (ガラル)",
    "name": "Slowking-Galar",
    "icon": "img/slowking-galar.webp"
   },
   {
-   "rank": 49,
+   "rank": 47,
    "id": "0937-00",
    "ja": "ソウブレイズ",
    "name": "Ceruledge",
    "icon": "img/ceruledge.webp"
   },
   {
+   "rank": 48,
+   "id": "0260-00",
+   "ja": "ラグラージ",
+   "name": "Swampert",
+   "icon": "img/swampert.webp"
+  },
+  {
+   "rank": 49,
+   "id": "0398-00",
+   "ja": "ムクホーク",
+   "name": "Staraptor",
+   "icon": "img/staraptor.webp"
+  },
+  {
    "rank": 50,
-   "id": "0026-00",
-   "ja": "ライチュウ",
-   "name": "Raichu",
-   "icon": "img/raichu.webp"
+   "id": "0670-05",
+   "ja": "フラエッテ:永遠",
+   "name": "Floette-Eternal",
+   "icon": "img/floette-eternal.webp"
   }
  ]
 }
