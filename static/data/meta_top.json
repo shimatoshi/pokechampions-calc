@@ -2,8 +2,8 @@
  "source": "https://champs.pokedb.tokyo/pokemon/list?season=9&rule=0",
  "season": 9,
  "rule": "シングル",
- "updated": "2026/12/8 16:25",
- "fetched_at": "2026-12-08 21:03",
+ "updated": "2026/12/9 20:55",
+ "fetched_at": "2026-12-09 22:10",
  "pokemon": [
   {
    "rank": 1,
@@ -135,17 +135,17 @@
   },
   {
    "rank": 16,
-   "id": "0472-00",
-   "ja": "グライオン",
-   "name": "Gliscor",
-   "icon": "img/gliscor.webp"
-  },
-  {
-   "rank": 17,
    "id": "0006-00",
    "ja": "リザードン",
    "name": "Charizard",
    "icon": "img/charizard.webp"
+  },
+  {
+   "rank": 17,
+   "id": "0472-00",
+   "ja": "グライオン",
+   "name": "Gliscor",
+   "icon": "img/gliscor.webp"
   },
   {
    "rank": 18,
@@ -180,6 +180,30 @@
   },
   {
    "rank": 22,
+   "id": "0658-01",
+   "ja": "ゲッコウガ:きずな",
+   "name": "Greninja",
+   "icon": "img/greninja.webp"
+  },
+  {
+   "rank": 23,
+   "id": "0815-00",
+   "ja": "エースバーン",
+   "name": null,
+   "icon": "img/meta/0815-00.png",
+   "types": [
+    "Fire"
+   ]
+  },
+  {
+   "rank": 24,
+   "id": "0376-00",
+   "ja": "メタグロス",
+   "name": "Metagross",
+   "icon": "img/metagross.webp"
+  },
+  {
+   "rank": 25,
    "id": "0335-00",
    "ja": "ザングース",
    "name": null,
@@ -189,14 +213,14 @@
    ]
   },
   {
-   "rank": 23,
-   "id": "0658-01",
-   "ja": "ゲッコウガ:きずな",
-   "name": "Greninja",
-   "icon": "img/greninja.webp"
+   "rank": 26,
+   "id": "0681-00",
+   "ja": "ギルガルド",
+   "name": "Aegislash",
+   "icon": "img/aegislash.webp"
   },
   {
-   "rank": 24,
+   "rank": 27,
    "id": "0998-00",
    "ja": "セグレイブ",
    "name": null,
@@ -204,30 +228,6 @@
    "types": [
     "Dragon",
     "Ice"
-   ]
-  },
-  {
-   "rank": 25,
-   "id": "0681-00",
-   "ja": "ギルガルド",
-   "name": "Aegislash",
-   "icon": "img/aegislash.webp"
-  },
-  {
-   "rank": 26,
-   "id": "0376-00",
-   "ja": "メタグロス",
-   "name": "Metagross",
-   "icon": "img/metagross.webp"
-  },
-  {
-   "rank": 27,
-   "id": "0815-00",
-   "ja": "エースバーン",
-   "name": null,
-   "icon": "img/meta/0815-00.png",
-   "types": [
-    "Fire"
    ]
   },
   {
@@ -239,17 +239,17 @@
   },
   {
    "rank": 29,
-   "id": "0248-00",
-   "ja": "バンギラス",
-   "name": "Tyranitar",
-   "icon": "img/tyranitar.webp"
-  },
-  {
-   "rank": 30,
    "id": "0094-00",
    "ja": "ゲンガー",
    "name": "Gengar",
    "icon": "img/gengar.webp"
+  },
+  {
+   "rank": 30,
+   "id": "0248-00",
+   "ja": "バンギラス",
+   "name": "Tyranitar",
+   "icon": "img/tyranitar.webp"
   },
   {
    "rank": 31,
@@ -312,44 +312,20 @@
   },
   {
    "rank": 39,
-   "id": "0212-00",
-   "ja": "ハッサム",
-   "name": "Scizor",
-   "icon": "img/scizor.webp"
-  },
-  {
-   "rank": 40,
    "id": "0197-00",
    "ja": "ブラッキー",
    "name": "Umbreon",
    "icon": "img/umbreon.webp"
   },
   {
+   "rank": 40,
+   "id": "0212-00",
+   "ja": "ハッサム",
+   "name": "Scizor",
+   "icon": "img/scizor.webp"
+  },
+  {
    "rank": 41,
-   "id": "0970-00",
-   "ja": "キラフロル",
-   "name": "Glimmora",
-   "icon": "img/glimmora.webp"
-  },
-  {
-   "rank": 42,
-   "id": "0474-00",
-   "ja": "ポリゴンＺ",
-   "name": null,
-   "icon": "img/meta/0474-00.png",
-   "types": [
-    "Normal"
-   ]
-  },
-  {
-   "rank": 43,
-   "id": "0903-00",
-   "ja": "オオニューラ",
-   "name": "Sneasler",
-   "icon": "img/sneasler.webp"
-  },
-  {
-   "rank": 44,
    "id": "0876-00",
    "ja": "イエッサン (オス)",
    "name": null,
@@ -360,25 +336,49 @@
    ]
   },
   {
-   "rank": 45,
-   "id": "0861-00",
-   "ja": "オーロンゲ",
-   "name": "Grimmsnarl",
-   "icon": "img/grimmsnarl.webp"
+   "rank": 42,
+   "id": "0970-00",
+   "ja": "キラフロル",
+   "name": "Glimmora",
+   "icon": "img/glimmora.webp"
   },
   {
-   "rank": 46,
+   "rank": 43,
    "id": "0199-01",
    "ja": "ヤドキング (ガラル)",
    "name": "Slowking-Galar",
    "icon": "img/slowking-galar.webp"
   },
   {
-   "rank": 47,
+   "rank": 44,
+   "id": "0903-00",
+   "ja": "オオニューラ",
+   "name": "Sneasler",
+   "icon": "img/sneasler.webp"
+  },
+  {
+   "rank": 45,
+   "id": "0474-00",
+   "ja": "ポリゴンＺ",
+   "name": null,
+   "icon": "img/meta/0474-00.png",
+   "types": [
+    "Normal"
+   ]
+  },
+  {
+   "rank": 46,
    "id": "0937-00",
    "ja": "ソウブレイズ",
    "name": "Ceruledge",
    "icon": "img/ceruledge.webp"
+  },
+  {
+   "rank": 47,
+   "id": "0861-00",
+   "ja": "オーロンゲ",
+   "name": "Grimmsnarl",
+   "icon": "img/grimmsnarl.webp"
   },
   {
    "rank": 48,
