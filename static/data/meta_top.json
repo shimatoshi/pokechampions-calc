@@ -2,8 +2,8 @@
  "source": "https://champs.pokedb.tokyo/pokemon/list?season=9&rule=0",
  "season": 9,
  "rule": "シングル",
- "updated": "2026/12/9 20:55",
- "fetched_at": "2026-12-09 22:10",
+ "updated": "2026/12/10 07:31",
+ "fetched_at": "2026-12-11 00:40",
  "pokemon": [
   {
    "rank": 1,
@@ -187,6 +187,13 @@
   },
   {
    "rank": 23,
+   "id": "0376-00",
+   "ja": "メタグロス",
+   "name": "Metagross",
+   "icon": "img/metagross.webp"
+  },
+  {
+   "rank": 24,
    "id": "0815-00",
    "ja": "エースバーン",
    "name": null,
@@ -194,13 +201,6 @@
    "types": [
     "Fire"
    ]
-  },
-  {
-   "rank": 24,
-   "id": "0376-00",
-   "ja": "メタグロス",
-   "name": "Metagross",
-   "icon": "img/metagross.webp"
   },
   {
    "rank": 25,
@@ -246,13 +246,6 @@
   },
   {
    "rank": 30,
-   "id": "0248-00",
-   "ja": "バンギラス",
-   "name": "Tyranitar",
-   "icon": "img/tyranitar.webp"
-  },
-  {
-   "rank": 31,
    "id": "0977-00",
    "ja": "ヘイラッシャ",
    "name": null,
@@ -260,6 +253,13 @@
    "types": [
     "Water"
    ]
+  },
+  {
+   "rank": 31,
+   "id": "0248-00",
+   "ja": "バンギラス",
+   "name": "Tyranitar",
+   "icon": "img/tyranitar.webp"
   },
   {
    "rank": 32,
@@ -358,6 +358,13 @@
   },
   {
    "rank": 45,
+   "id": "0937-00",
+   "ja": "ソウブレイズ",
+   "name": "Ceruledge",
+   "icon": "img/ceruledge.webp"
+  },
+  {
+   "rank": 46,
    "id": "0474-00",
    "ja": "ポリゴンＺ",
    "name": null,
@@ -365,13 +372,6 @@
    "types": [
     "Normal"
    ]
-  },
-  {
-   "rank": 46,
-   "id": "0937-00",
-   "ja": "ソウブレイズ",
-   "name": "Ceruledge",
-   "icon": "img/ceruledge.webp"
   },
   {
    "rank": 47,
