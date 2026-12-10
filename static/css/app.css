@@ -180,3 +180,43 @@ textarea{line-height:1.5;resize:vertical}
 .sp-ctl input[type=number]::-webkit-inner-spin-button,.sp-ctl input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .sp-hint{margin:4px 0 0}
 .editor-notes{min-height:44px;field-sizing:content;max-height:30vh;font-size:.9rem}
+
+/* 全画面エディタ: 暗幕を弱め、カードはシートと同じ見た目。操作ボタンは下に固定 */
+.editor-modal{position:fixed;inset:0;z-index:200;overflow-y:auto;background:#0008;padding:10px 10px 0;overscroll-behavior:contain}
+.editor-modal-inner{max-width:420px;margin:0 auto}
+.editor-card{border:0;border-radius:16px 16px 0 0;background:var(--bg);padding:14px 14px 0;margin:0;min-height:calc(100dvh - 10px)}
+.editor-title{font-size:1.05rem;font-weight:800;margin:0 0 6px}
+.editor-actions{position:sticky;bottom:0;display:flex;gap:8px;margin:14px -14px 0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);z-index:2}
+.editor-actions .btn{min-height:46px}
+
+/* 性格補正: 上昇/下降の2行 */
+.nature-grid{margin:0}
+.nature-head{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.nature-head label{margin-bottom:5px}
+.nature-head .nature-name{font-style:normal;font-size:.85rem;font-weight:700;margin-bottom:5px}
+.nature-row{display:grid;grid-template-columns:2.6em repeat(5,minmax(0,1fr));gap:4px;align-items:center;margin-bottom:4px}
+.nature-kind{font-size:.75rem;font-weight:800}
+.nature-kind-plus{color:#e5484d}.nature-kind-minus{color:#3b82f6}
+.nature-row .nature-btn{display:block;margin:0;min-height:40px;padding:4px 0;font-size:.8rem;text-align:center;border-radius:var(--r-md);background:var(--bg2);border:1px solid var(--line);color:var(--fg)}
+.nature-row .nature-btn.nature-plus{border-color:#e5484d;background:#e5484d22;font-weight:700}
+.nature-row .nature-btn.nature-minus{border-color:#3b82f6;background:#3b82f622;font-weight:700}
+.toast-action-host{pointer-events:auto;display:flex;align-items:center;gap:12px;padding-right:8px}
+.toast-btn{border:0;background:none;color:inherit;font-weight:800;text-decoration:underline;min-height:36px;padding:0 8px;cursor:pointer;white-space:nowrap}
+
+/* メンバーカード: 普段は1行、タップで展開 */
+.member-toggle{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;background:none;border:0;color:inherit;text-align:left;cursor:pointer;min-height:64px}
+.member-toggle>img{flex:none}
+.member-meta{display:block;line-height:1.6}
+.member-preview{display:block;font-size:.74rem;color:var(--fg2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.member-targets{display:flex;align-items:center;flex:none}
+.member-targets img{width:24px;height:24px;margin-left:-6px}
+.member-targets img:first-child{margin-left:0}
+.member-targets .more{font-size:.7rem;color:var(--fg2);margin-left:2px}
+.member-caret{flex:none;color:var(--fg2);transition:transform .15s}
+.member.open .member-caret{transform:rotate(180deg)}
+.member-body{display:none;border-top:1px solid var(--line);padding-top:10px}
+.member.open .member-body{display:block}
+.member-actions{display:flex;gap:8px;justify-content:flex-end;padding:10px 12px 12px;border-top:1px solid var(--line)}
+.member-actions .m-remove{color:var(--danger)}
+.member-toggle .member-name{display:block}
+.theme-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}

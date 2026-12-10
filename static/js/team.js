@@ -8,7 +8,7 @@ import { showToast, buildMiniEditor, openEditorModal } from './ui.js';
 import { openDexPicker } from './dex-picker.js';
 import { persistCurrentTeam, syncCurrentTeamToBox, openTeam } from './team-store.js';
 import { loadThreats, threatName, threatIcon } from './threat-data.js';
-import { renderRoleBoard, wireRoleBoard, coverage, renderTypeChart, openSheet } from './roles.js';
+import { renderRoleBoard, wireRoleBoard, coverage, renderTypeChart, openSheet, openMemberTargetsSheet } from './roles.js';
 
 let teamView = 'list';
 let tab = 'members';
@@ -25,6 +25,7 @@ const page = () => document.getElementById('page-team');
 // ===== 一覧 =====
 async function renderTeamList() {
   teamView = 'list';
+  openCards.clear();
   const teams = (await DB.getAll('teams')).reverse();
   const { list } = await loadThreats();
   const threats = list.filter(t => !t.hidden);
@@ -160,13 +161,14 @@ async function renderTeamDetail() {
   el.querySelector('#team-name').addEventListener('input', e => { currentTeam.name = e.target.value; persistCurrentTeam(); });
   el.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; renderTeamDetail(); }));
   el.querySelectorAll('.strip-slot[data-idx]').forEach(s => s.addEventListener('click', async () => {
-    if (tab !== 'members') { tab = 'members'; await renderTeamDetail(); }
-    scrollToMember(s.dataset.idx);
+    const i = parseInt(s.dataset.idx);
+    if (tab !== 'members' || !openCards.has(i)) { tab = 'members'; openCards.add(i); await renderTeamDetail(); }
+    scrollToMember(i);
   }));
   el.querySelectorAll('.strip-slot[data-add]').forEach(s => s.addEventListener('click', openAddMenu));
 
   const body = el.querySelector('#td-body');
-  if (tab === 'members') renderMembersTab(body, boxByUid);
+  if (tab === 'members') renderMembersTab(body, boxByUid, threats);
   else if (tab === 'roles') renderRolesTab(body, threats, cov);
   else renderMemoTab(body);
 }
@@ -178,7 +180,10 @@ function scrollToMember(idx) {
 function changed() { persistCurrentTeam(); renderTeamDetail(); }
 
 // ----- メンバー -----
-function renderMembersTab(body, boxByUid) {
+// 開いているメンバーカード (index)。編成を開き直すと全部閉じる
+const openCards = new Set();
+
+function renderMembersTab(body, boxByUid, threats) {
   body.innerHTML = `
     ${currentTeam.members.map((m, i) => renderMember(m, i, boxByUid.get(m.uid))).join('')}
     ${currentTeam.members.length < 6 ? `
@@ -193,12 +198,16 @@ function renderMembersTab(body, boxByUid) {
   body.querySelectorAll('.member').forEach(card => {
     const idx = parseInt(card.dataset.idx);
     const m = currentTeam.members[idx];
-    card.querySelector('.m-edit').addEventListener('click', () => openMemberEditor(idx));
-    card.querySelector('.m-remove').addEventListener('click', () => {
-      currentTeam.members.splice(idx, 1);
-      changed();
+    card.querySelector('.member-toggle').addEventListener('click', () => {
+      const open = !openCards.has(idx);
+      if (open) openCards.add(idx); else openCards.delete(idx);
+      card.classList.toggle('open', open);
+      card.querySelector('.member-toggle').setAttribute('aria-expanded', open);
     });
-    card.querySelector('.m-targets-edit').addEventListener('click', () => { tab = 'roles'; renderTeamDetail(); });
+    card.querySelector('.m-edit').addEventListener('click', () => openMemberEditor(idx));
+    card.querySelector('.m-remove').addEventListener('click', () => removeMember(idx));
+    card.querySelector('.m-targets-edit').addEventListener('click', () =>
+      openMemberTargetsSheet(m, threats, { onChange: changed }));
     card.querySelector('.m-role').addEventListener('input', e => { m.roleNote = e.target.value; persistCurrentTeam(); });
     card.querySelector('.m-indiv').addEventListener('input', debounce(async e => {
       const b = m.uid ? boxByUid.get(m.uid) : null;
@@ -208,35 +217,66 @@ function renderMembersTab(body, boxByUid) {
   });
 }
 
+function removeMember(idx) {
+  const teamRef = currentTeam.id;
+  const [m] = currentTeam.members.splice(idx, 1);
+  const wasOpen = openCards.has(idx);
+  const shifted = [...openCards].filter(i => i !== idx).map(i => i > idx ? i - 1 : i);
+  openCards.clear(); shifted.forEach(i => openCards.add(i));
+  changed();
+  showToast(`${ja('pokemon', m.name)} を外しました`, 'info', {
+    label: '元に戻す',
+    handler: () => {
+      if (currentTeam.id !== teamRef) return; // 別の編成に切り替えた後は戻さない
+      if (currentTeam.members.length >= 6) { showToast('編成は6匹までです'); return; }
+      currentTeam.members.splice(idx, 0, m);
+      const back = [...openCards].map(i => i >= idx ? i + 1 : i);
+      openCards.clear(); back.forEach(i => openCards.add(i));
+      if (wasOpen) openCards.add(idx);
+      changed();
+    },
+  });
+}
+
 function renderMember(m, idx, boxEntry) {
   const p = DATA.pokemon[m.name];
   const targets = m.roleTargets || [];
   const indiv = boxEntry ? (boxEntry.notes || '') : (m.notes || '');
   const hasBuild = m.item || m.ability || (m.moves || []).some(Boolean);
+  const open = openCards.has(idx);
+  const name = esc(m.nickname || ja('pokemon', m.name));
+  const preview = (m.roleNote || indiv || '').split('\n')[0];
   return `
-    <article class="member" data-idx="${idx}">
-      <div class="member-head">
+    <article class="member${open ? ' open' : ''}" data-idx="${idx}">
+      <button type="button" class="member-toggle" aria-expanded="${open}">
         ${spriteImg(m.name, 48)}
-        <div class="member-id">
-          <div class="member-name">${esc(m.nickname || ja('pokemon', m.name))}</div>
-          <div>${p ? p.types.map(typeBadge).join('') : ''}${m.item ? ` <span class="member-item">${esc(ja('items', m.item))}</span>` : ''}</div>
+        <span class="member-id">
+          <span class="member-name">${name}</span>
+          <span class="member-meta">${p ? p.types.map(typeBadge).join('') : ''}${m.item ? ` <span class="member-item">${esc(ja('items', m.item))}</span>` : ''}</span>
+          ${preview ? `<span class="member-preview">${esc(preview)}</span>` : ''}
+        </span>
+        <span class="member-targets" aria-label="役割対象 ${targets.length}体">${targets.slice(0, 3).map(k => threatIcon(k, 24)).join('')}${targets.length > 3 ? `<span class="more">+${targets.length - 3}</span>` : ''}</span>
+        <span class="member-caret" aria-hidden="true">▾</span>
+      </button>
+      <div class="member-body">
+        <div class="member-section">
+          <div class="member-label">役割対象 <button type="button" class="link-btn m-targets-edit">選ぶ</button></div>
+          <div class="chips">${targets.length ? targets.map(k => `<span class="chip">${threatIcon(k, 24)}${esc(threatName(k))}</span>`).join('') : '<span class="hint">未設定</span>'}</div>
         </div>
-        <button type="button" class="btn btn-sm btn-outline m-edit">型を編集</button>
-        <button type="button" class="icon-btn m-remove" aria-label="${esc(ja('pokemon', m.name))}を編成から外す">×</button>
+        <div class="member-section">
+          <label class="member-label" for="m-role-${idx}">この編成での役割</label>
+          <textarea id="m-role-${idx}" class="m-role" rows="1" placeholder="例: 初手で展開、ガブリアスには引く">${esc(m.roleNote || '')}</textarea>
+        </div>
+        <div class="member-section">
+          <label class="member-label" for="m-indiv-${idx}">個体の説明 <span class="hint">${boxEntry ? 'BOXの個体と共通' : 'BOX登録時に引き継ぎ'}</span></label>
+          <textarea id="m-indiv-${idx}" class="m-indiv" rows="1" placeholder="例: HB特化、A特化地震を確定耐え">${esc(indiv)}</textarea>
+        </div>
+        ${hasBuild ? `<details class="member-build"><summary>型の詳細</summary>${showdownHTML(m)}</details>` : '<p class="hint member-section">型（技・持ち物・特性）は未入力です</p>'}
+        <div class="member-actions">
+          <button type="button" class="btn btn-sm btn-outline m-remove">編成から外す</button>
+          <button type="button" class="btn btn-sm m-edit">型を編集</button>
+        </div>
       </div>
-      <div class="member-section">
-        <div class="member-label">役割対象 <button type="button" class="link-btn m-targets-edit">役割タブで割り当て</button></div>
-        <div class="chips">${targets.length ? targets.map(k => `<span class="chip">${threatIcon(k, 24)}${esc(threatName(k))}</span>`).join('') : '<span class="hint">未設定</span>'}</div>
-      </div>
-      <div class="member-section">
-        <label class="member-label" for="m-role-${idx}">この編成での役割</label>
-        <textarea id="m-role-${idx}" class="m-role" rows="1" placeholder="例: 初手で展開、ガブリアスには引く">${esc(m.roleNote || '')}</textarea>
-      </div>
-      <div class="member-section">
-        <label class="member-label" for="m-indiv-${idx}">個体の説明 <span class="hint">${boxEntry ? 'BOXの個体と共通' : 'BOX登録時に引き継ぎ'}</span></label>
-        <textarea id="m-indiv-${idx}" class="m-indiv" rows="1" placeholder="例: HB特化、A特化地震を確定耐え">${esc(indiv)}</textarea>
-      </div>
-      ${hasBuild ? `<details class="member-build"><summary>型の詳細</summary>${showdownHTML(m)}</details>` : '<p class="hint member-section">型（技・持ち物・特性）は未入力です</p>'}
     </article>`;
 }
 

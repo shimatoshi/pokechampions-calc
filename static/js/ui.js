@@ -18,14 +18,23 @@ export function switchPage(page) {
 }
 
 // ===== TOAST =====
-export function showToast(msg, type = 'info') {
+// action: { label, handler } を渡すとボタン付き (元に戻す等)。表示時間も延ばす
+export function showToast(msg, type = 'info', action = null) {
+  document.querySelectorAll('.toast-action-host').forEach(x => x.remove());
   const t = document.createElement('div');
-  t.className = 'toast' + (type === 'error' ? ' toast-error' : '');
+  t.className = 'toast' + (type === 'error' ? ' toast-error' : '') + (action ? ' toast-action-host' : '');
   t.setAttribute('role', type === 'error' ? 'alert' : 'status');
   t.textContent = msg;
+  const hide = () => { t.classList.remove('toast-show'); setTimeout(() => t.remove(), 300); };
+  if (action) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'toast-btn'; b.textContent = action.label;
+    b.addEventListener('click', () => { hide(); action.handler(); }, { once: true });
+    t.appendChild(b);
+  }
   document.body.appendChild(t);
   requestAnimationFrame(() => t.classList.add('toast-show'));
-  setTimeout(() => { t.classList.remove('toast-show'); setTimeout(() => t.remove(), 300); }, 2400);
+  setTimeout(hide, action ? 5000 : 2400);
 }
 
 // ===== AUTOCOMPLETE SEARCH =====
@@ -123,71 +132,52 @@ export function setupItemSearch(inputEl, listEl, entries, onSelect) {
 }
 
 // ===== NATURE UI =====
+// 上昇/下降を行で分け、各行で1つずつ選ぶ (同じ能力は両方に入れられない)
+const NATURE_STATS = ['at','df','sa','sd','sp'];
 export function buildNatureUI(side) {
-  const stats = ['at','df','sa','sd','sp'];
+  const row = (kind, label) => `
+    <div class="nature-row" role="radiogroup" aria-label="性格で${label}する能力">
+      <span class="nature-kind nature-kind-${kind}">${label}</span>
+      ${NATURE_STATS.map(s => `<button type="button" class="nature-btn" data-kind="${kind}" data-stat="${s}" id="${side}-n${kind}-${s}" role="radio" aria-checked="false">${STAT_JA[s]}</button>`).join('')}
+    </div>`;
   return `
     <div class="nature-grid" id="${side}-nature-grid">
-      <div style="font-size:.7rem;color:var(--fg2);margin-bottom:2px">性格補正（タップで+/-切替）</div>
-      ${stats.map(s => `
-        <button type="button" class="nature-btn" data-stat="${s}" id="${side}-nbtn-${s}">
-          <span class="nature-mark" id="${side}-nmark-${s}"></span>
-          <span>${STAT_JA[s]}</span>
-        </button>
-      `).join('')}
-      <div class="nature-name" id="${side}-nature-name" style="font-size:.7rem;color:var(--fg2);margin-top:2px"></div>
+      <div class="nature-head"><label>性格補正</label><span class="nature-name" id="${side}-nature-name"></span></div>
+      ${row('plus', '上昇')}
+      ${row('minus', '下降')}
     </div>`;
 }
 
 // onChange: 補正変更後に呼ばれる追加フック（セッション保存等）
 export function initNatureUI(side, state, onChange) {
-  const stats = ['at','df','sa','sd','sp'];
-  for (const s of stats) {
-    const btn = document.getElementById(`${side}-nbtn-${s}`);
-    btn.addEventListener('click', () => {
-      if (state.natureMods.plus === s) {
-        state.natureMods.plus = '';
-      } else if (state.natureMods.minus === s) {
-        state.natureMods.minus = '';
-      } else if (!state.natureMods.plus) {
-        state.natureMods.plus = s;
-      } else if (!state.natureMods.minus) {
-        if (s !== state.natureMods.plus) state.natureMods.minus = s;
-      } else {
-        if (s !== state.natureMods.plus) state.natureMods.minus = s;
-      }
-      updateNatureDisplay(side, state);
-      updateStatDisplay(side, state);
-      onChange?.();
-    });
-  }
+  document.getElementById(`${side}-nature-grid`).addEventListener('click', e => {
+    const btn = e.target.closest('.nature-btn');
+    if (!btn) return;
+    const { kind, stat } = btn.dataset;
+    const other = kind === 'plus' ? 'minus' : 'plus';
+    state.natureMods[kind] = state.natureMods[kind] === stat ? '' : stat;
+    if (state.natureMods[other] === stat) state.natureMods[other] = '';
+    updateNatureDisplay(side, state);
+    updateStatDisplay(side, state);
+    onChange?.();
+  });
   updateNatureDisplay(side, state);
 }
 
 export function updateNatureDisplay(side, state) {
-  const stats = ['at','df','sa','sd','sp'];
-  for (const s of stats) {
-    const mark = document.getElementById(`${side}-nmark-${s}`);
-    const btn = document.getElementById(`${side}-nbtn-${s}`);
-    btn.setAttribute('aria-label', `${STAT_JA[s]}の性格補正: ${state.natureMods.plus === s ? '上昇' : state.natureMods.minus === s ? '下降' : 'なし'}。押して切り替え`);
-    if (state.natureMods.plus === s) {
-      mark.textContent = '+'; mark.style.color = '#e74c3c';
-      btn.classList.add('nature-plus'); btn.classList.remove('nature-minus');
-    } else if (state.natureMods.minus === s) {
-      mark.textContent = '-'; mark.style.color = '#3498db';
-      btn.classList.remove('nature-plus'); btn.classList.add('nature-minus');
-    } else {
-      mark.textContent = ''; btn.classList.remove('nature-plus','nature-minus');
+  for (const kind of ['plus', 'minus'])
+    for (const s of NATURE_STATS) {
+      const on = state.natureMods[kind] === s;
+      const btn = document.getElementById(`${side}-n${kind}-${s}`);
+      btn.classList.toggle(`nature-${kind}`, on);
+      btn.setAttribute('aria-checked', on);
     }
-  }
   const nameEl = document.getElementById(`${side}-nature-name`);
-  if (state.natureMods.plus && state.natureMods.minus) {
-    const en = DMG.findNatureName(state.natureMods.plus, state.natureMods.minus);
-    nameEl.textContent = `${ja('natures', en)} (${en})`;
-  } else if (!state.natureMods.plus && !state.natureMods.minus) {
-    nameEl.textContent = '補正なし';
-  } else {
-    nameEl.textContent = '（+と-を1つずつ選択）';
-  }
+  const { plus, minus } = state.natureMods;
+  if (plus && minus) {
+    const en = DMG.findNatureName(plus, minus);
+    nameEl.textContent = ja('natures', en);
+  } else nameEl.textContent = !plus && !minus ? '補正なし' : '上昇と下降を1つずつ';
 }
 
 // ===== RESTORE STATE TO UI (shared by calc & team) =====
@@ -380,8 +370,8 @@ export function buildMiniEditor(containerEl, state, prefix, { title, saveLabel =
   const moveEntries = getFilteredMoves(state.name);
 
   containerEl.innerHTML = `
-    <div class="card" style="border:2px solid var(--accent)">
-      <h3>${esc(title)}</h3>
+    <div class="card editor-card">
+      <h3 class="editor-title">${esc(title)}</h3>
       <div class="search-wrap">
         <input type="text" id="${prefix}-search" value="${esc(state.name ? `${ja('pokemon', state.name)} (${state.name})` : '')}" placeholder="ポケモン名..." autocomplete="off">
         <div class="search-list" id="${prefix}-list"></div>
@@ -422,10 +412,10 @@ export function buildMiniEditor(containerEl, state, prefix, { title, saveLabel =
           <div class="search-list" id="${prefix}-movelist-${i}"></div>
         </div>
       `).join('')}
-      <div style="display:flex;gap:6px;margin-top:8px">
-        <button class="btn" id="${prefix}-ok" style="flex:1">${esc(saveLabel)}</button>
-        ${extraButtons.map((b, i) => `<button class="btn btn-outline" id="${prefix}-extra-${i}" style="flex:1;${b.style || ''}">${esc(b.label)}</button>`).join('')}
-        <button class="btn btn-outline" id="${prefix}-cancel">キャンセル</button>
+      <div class="editor-actions">
+        <button type="button" class="btn btn-outline" id="${prefix}-cancel">キャンセル</button>
+        ${extraButtons.map((b, i) => `<button type="button" class="btn btn-outline" id="${prefix}-extra-${i}" style="flex:1;${b.style || ''}">${esc(b.label)}</button>`).join('')}
+        <button type="button" class="btn" id="${prefix}-ok" style="flex:1">${esc(saveLabel)}</button>
       </div>
     </div>`;
   // イベントは毎回作り直されるカード要素に付ける
@@ -531,10 +521,11 @@ export function buildMiniEditor(containerEl, state, prefix, { title, saveLabel =
 export function openEditorModal(id, parentEl) {
   let modal = document.getElementById(id);
   if (!modal) { modal = document.createElement('div'); modal.id = id; parentEl.appendChild(modal); }
-  modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;overflow-y:auto;padding:10px';
+  modal.className = 'editor-modal';
+  modal.style.cssText = '';
   modal.innerHTML = '';
   const inner = document.createElement('div');
-  inner.style.cssText = 'max-width:400px;margin:0 auto';
+  inner.className = 'editor-modal-inner';
   modal.appendChild(inner);
   return { modal, inner };
 }

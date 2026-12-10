@@ -116,6 +116,43 @@ export function openAssignSheet(threat, team, { onChange, onRemove } = {}) {
   sheet.addEventListener('sheetclose', () => { if (changed) onChange?.(); });
 }
 
+// メンバー側から役割対象を選ぶシート。相性の良い仮想敵を上に並べる
+const MARK_ORDER = { good: 0, ok: 1, '': 2, bad: 3 };
+export function openMemberTargetsSheet(member, threats, { onChange } = {}) {
+  const { sheet, body } = openSheet(`${ja('pokemon', member.name)} の役割対象`);
+  const sorted = threats.map(t => ({ t, mu: matchup(member, t.key) }))
+    .sort((a, b) => MARK_ORDER[a.mu?.mark ?? ''] - MARK_ORDER[b.mu?.mark ?? '']);
+  let changed = false;
+  const draw = () => {
+    const set = new Set(member.roleTargets || []);
+    body.innerHTML = threats.length ? `
+      <p class="hint">このメンバーが見る仮想敵を選んでください（相性の良い順）</p>
+      <ul class="assign-list">
+        ${sorted.map(({ t, mu }) => {
+          const on = set.has(t.key);
+          return `
+            <li><button type="button" class="assign-row${on ? ' on' : ''}" data-key="${esc(t.key)}" aria-pressed="${on}">
+              ${threatIcon(t.key, 40)}
+              <span class="assign-main">
+                <span class="assign-name">${esc(threatName(t.key))}</span>
+                ${mu ? `<span class="assign-mu">攻${fmt(mu.off)}・受${fmt(mu.def)}${mu.mark ? ` <span class="mu mu-${mu.mark}">${MARK_LABEL[mu.mark]}</span>` : ''}</span>` : ''}
+              </span>
+              <span class="check" aria-hidden="true">${on ? '✓' : ''}</span>
+            </button></li>`;
+        }).join('')}
+      </ul>` : '<p class="hint">仮想敵がいません。「仮想敵」タブで追加できます。</p>';
+    body.querySelectorAll('.assign-row').forEach(b => b.addEventListener('click', () => {
+      const s = new Set(member.roleTargets || []);
+      if (s.has(b.dataset.key)) s.delete(b.dataset.key); else s.add(b.dataset.key);
+      member.roleTargets = [...s];
+      changed = true;
+      const top = body.scrollTop; draw(); body.scrollTop = top;
+    }));
+  };
+  draw();
+  sheet.addEventListener('sheetclose', () => { if (changed) onChange?.(); });
+}
+
 // 画面下から出るシート。閉じると sheetclose イベントを出す
 export function openSheet(title) {
   const sheet = document.createElement('div');
