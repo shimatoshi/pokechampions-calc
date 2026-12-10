@@ -389,6 +389,8 @@ export function buildMiniEditor(containerEl, state, prefix, { title, saveLabel =
       <div id="${prefix}-info">${state.name ? renderPokemonInfo(state.name, 48) : ''}</div>
       <label>ニックネーム（任意）</label>
       <input type="text" id="${prefix}-nickname" value="${esc(state.nickname || '')}" placeholder="例: 物理受けカバ / 起点作りエルフ" autocomplete="off" maxlength="24">
+      <label for="${prefix}-notes">個体の説明</label>
+      <textarea id="${prefix}-notes" class="editor-notes" rows="2" placeholder="例: HB特化。A特化ガブリアスの地震を確定耐え">${esc(state.notes || '')}</textarea>
       ${buildNatureUI(prefix)}
       <label>もちもの</label>
       <div class="search-wrap">
@@ -399,20 +401,20 @@ export function buildMiniEditor(containerEl, state, prefix, { title, saveLabel =
         <label>とくせい</label>
         <select id="${prefix}-ability"></select>
       </div>
-      <label>SP配分 <span id="${prefix}-sp-total" class="sp-total">0/66</span></label>
-      <div id="${prefix}-sp">
+      <div class="sp-head"><label>SP配分 <span id="${prefix}-sp-total" class="sp-total">0/66</span></label><button type="button" class="link-btn" id="${prefix}-sp-reset">リセット</button></div>
+      <div id="${prefix}-sp" class="sp-grid">
         ${['hp','at','df','sa','sd','sp'].map(stat => `
-          <div class="sp-row">
-            <span class="sp-label">${STAT_SHORT[stat]}</span>
-            <button class="sp-btn" data-side="${prefix}" data-stat="${stat}" data-act="0">0</button>
-            <button class="sp-btn" data-side="${prefix}" data-stat="${stat}" data-act="-">-</button>
-            <input type="number" id="${prefix}-sp-${stat}" min="0" max="32" value="${state.sp?.[stat] || 0}" data-stat="${stat}">
-            <button class="sp-btn" data-side="${prefix}" data-stat="${stat}" data-act="+">+</button>
-            <button class="sp-btn" data-side="${prefix}" data-stat="${stat}" data-act="32">32</button>
-            <span class="sp-val" id="${prefix}-val-${stat}">-</span>
+          <div class="sp-cell">
+            <div class="sp-cell-head"><button type="button" class="sp-max" data-side="${prefix}" data-stat="${stat}" data-act="max" aria-label="${STAT_JA[stat]}を0/32で切り替え">${STAT_SHORT[stat]}</button><span class="sp-val" id="${prefix}-val-${stat}">-</span></div>
+            <div class="sp-ctl">
+              <button type="button" class="sp-btn" data-side="${prefix}" data-stat="${stat}" data-act="-" aria-label="${STAT_JA[stat]}を1下げる">−</button>
+              <input type="number" inputmode="numeric" id="${prefix}-sp-${stat}" min="0" max="32" value="${state.sp?.[stat] || 0}" data-stat="${stat}" aria-label="${STAT_JA[stat]}のSP">
+              <button type="button" class="sp-btn" data-side="${prefix}" data-stat="${stat}" data-act="+" aria-label="${STAT_JA[stat]}を1上げる">+</button>
+            </div>
           </div>
         `).join('')}
       </div>
+      <p class="hint sp-hint">H/A/B…を押すと 0⇔32 を切り替え</p>
       <label>わざ</label>
       ${[0,1,2,3].map(i => `
         <div class="search-wrap" style="margin-bottom:4px">
@@ -473,15 +475,23 @@ export function buildMiniEditor(containerEl, state, prefix, { title, saveLabel =
       updateStatDisplay(prefix, state);
     });
   }
+  for (const stat of ['hp','at','df','sa','sd','sp'])
+    document.getElementById(`${prefix}-sp-${stat}`).addEventListener('focus', e => e.target.select());
+  document.getElementById(`${prefix}-sp-reset`).addEventListener('click', () => {
+    for (const stat of ['hp','at','df','sa','sd','sp']) {
+      state.sp[stat] = 0;
+      document.getElementById(`${prefix}-sp-${stat}`).value = 0;
+    }
+    updateStatDisplay(prefix, state);
+  });
   card.addEventListener('click', e => {
-    const btn = e.target.closest('.sp-btn');
+    const btn = e.target.closest('.sp-btn, .sp-max');
     if (!btn || btn.dataset.side !== prefix) return;
     const { stat, act } = btn.dataset;
     let val = state.sp[stat] || 0;
     if (act === '+') val = Math.min(32, val + 1);
     else if (act === '-') val = Math.max(0, val - 1);
-    else if (act === '0') val = 0;
-    else if (act === '32') val = 32;
+    else if (act === 'max') val = val === 32 ? 0 : 32;
     state.sp[stat] = val;
     document.getElementById(`${prefix}-sp-${stat}`).value = val;
     updateStatDisplay(prefix, state);
@@ -492,6 +502,7 @@ export function buildMiniEditor(containerEl, state, prefix, { title, saveLabel =
   // Read back all fields from DOM into state
   const readBack = () => {
     state.nickname = document.getElementById(`${prefix}-nickname`).value.trim();
+    state.notes = document.getElementById(`${prefix}-notes`).value;
     state.item = document.getElementById(`${prefix}-item-search`).dataset.key || '';
     const abilSel = document.getElementById(`${prefix}-ability`);
     if (abilSel && abilSel.value) state.ability = abilSel.value;

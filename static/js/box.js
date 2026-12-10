@@ -217,7 +217,7 @@ function openBoxEditor(existingEntry) {
         delete entry.id;
         if (!entry.uid) entry.uid = generateUid();
         entry.savedCalcs = [];
-        entry.notes = '';
+        entry.notes = s.notes || '';
         await DB.add('box', entry);
         showToast(`${ja('pokemon', s.name)} をBOXに追加`);
       }

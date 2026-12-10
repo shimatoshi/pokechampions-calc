@@ -314,24 +314,30 @@ async function openAddFromBox() {
   }));
 }
 
-function openMemberEditor(idx) {
+async function openMemberEditor(idx) {
   const isNew = idx === -1;
   const member = isNew ? makePokemonState() : JSON.parse(JSON.stringify(currentTeam.members[idx]));
+  // 個体メモはBOX登録済みならBOX側が正
+  const boxEntry = member.uid ? (await DB.getAll('box')).find(b => b.uid === member.uid) : null;
+  if (boxEntry) member.notes = boxEntry.notes || '';
   if (!member.natureMods) member.natureMods = { plus: '', minus: '' };
   if (!member.moves) member.moves = ['', '', '', ''];
   const { modal, inner } = openEditorModal('team-editor-modal', page());
   buildMiniEditor(inner, member, 'te', {
     title: isNew ? 'メンバーを追加' : '型を編集',
-    onSave: m => {
+    onSave: async m => {
       delete m._moveEntries;
       if (isNew) { m.uid = null; currentTeam.members.push(m); }
       else {
         const prev = currentTeam.members[idx];
         m.roleNote = prev.roleNote || '';
         m.roleTargets = prev.roleTargets || [];
-        // 構成が変わったら別個体: 紐付けを外し、BOX登録時に再検索/新規登録する
-        if (buildKey(m) !== buildKey(prev)) { m.uid = null; delete m.notes; }
-        else { m.uid = prev.uid; if (prev.notes) m.notes = prev.notes; }
+        // 構成が変わったら別個体: 紐付けを外し、BOX登録時に再検索/新規登録する (メモは新個体へ引き継ぐ)
+        if (buildKey(m) !== buildKey(prev)) m.uid = null;
+        else {
+          m.uid = prev.uid;
+          if (boxEntry) { boxEntry.notes = m.notes; await DB.put('box', boxEntry); delete m.notes; }
+        }
         currentTeam.members[idx] = m;
       }
       modal.remove();
