@@ -2,8 +2,8 @@
  "source": "https://champs.pokedb.tokyo/pokemon/list?season=9&rule=0",
  "season": 9,
  "rule": "シングル",
- "updated": "2026/12/10 07:31",
- "fetched_at": "2026-12-11 00:40",
+ "updated": "2026/12/11 17:30",
+ "fetched_at": "2026-12-12 01:49",
  "pokemon": [
   {
    "rank": 1,
@@ -82,17 +82,17 @@
   },
   {
    "rank": 9,
-   "id": "0450-00",
-   "ja": "カバルドン",
-   "name": "Hippowdon",
-   "icon": "img/hippowdon.webp"
-  },
-  {
-   "rank": 10,
    "id": "0149-00",
    "ja": "カイリュー",
    "name": "Dragonite",
    "icon": "img/dragonite.webp"
+  },
+  {
+   "rank": 10,
+   "id": "0450-00",
+   "ja": "カバルドン",
+   "name": "Hippowdon",
+   "icon": "img/hippowdon.webp"
   },
   {
    "rank": 11,
@@ -128,17 +128,17 @@
   },
   {
    "rank": 15,
-   "id": "0902-00",
-   "ja": "イダイトウ (オス)",
-   "name": "Basculegion",
-   "icon": "img/basculegion.webp"
-  },
-  {
-   "rank": 16,
    "id": "0006-00",
    "ja": "リザードン",
    "name": "Charizard",
    "icon": "img/charizard.webp"
+  },
+  {
+   "rank": 16,
+   "id": "0902-00",
+   "ja": "イダイトウ (オス)",
+   "name": "Basculegion",
+   "icon": "img/basculegion.webp"
   },
   {
    "rank": 17,
@@ -156,6 +156,13 @@
   },
   {
    "rank": 19,
+   "id": "0130-00",
+   "ja": "ギャラドス",
+   "name": "Gyarados",
+   "icon": "img/gyarados.webp"
+  },
+  {
+   "rank": 20,
    "id": "0894-00",
    "ja": "レジエレキ",
    "name": null,
@@ -163,13 +170,6 @@
    "types": [
     "Electric"
    ]
-  },
-  {
-   "rank": 20,
-   "id": "0130-00",
-   "ja": "ギャラドス",
-   "name": "Gyarados",
-   "icon": "img/gyarados.webp"
   },
   {
    "rank": 21,
@@ -180,20 +180,13 @@
   },
   {
    "rank": 22,
-   "id": "0658-01",
-   "ja": "ゲッコウガ:きずな",
-   "name": "Greninja",
-   "icon": "img/greninja.webp"
-  },
-  {
-   "rank": 23,
    "id": "0376-00",
    "ja": "メタグロス",
    "name": "Metagross",
    "icon": "img/metagross.webp"
   },
   {
-   "rank": 24,
+   "rank": 23,
    "id": "0815-00",
    "ja": "エースバーン",
    "name": null,
@@ -203,13 +196,21 @@
    ]
   },
   {
+   "rank": 24,
+   "id": "0658-01",
+   "ja": "ゲッコウガ:きずな",
+   "name": "Greninja",
+   "icon": "img/greninja.webp"
+  },
+  {
    "rank": 25,
-   "id": "0335-00",
-   "ja": "ザングース",
+   "id": "0998-00",
+   "ja": "セグレイブ",
    "name": null,
-   "icon": "img/meta/0335-00.png",
+   "icon": "img/meta/0998-00.png",
    "types": [
-    "Normal"
+    "Dragon",
+    "Ice"
    ]
   },
   {
@@ -221,28 +222,27 @@
   },
   {
    "rank": 27,
-   "id": "0998-00",
-   "ja": "セグレイブ",
+   "id": "0335-00",
+   "ja": "ザングース",
    "name": null,
-   "icon": "img/meta/0998-00.png",
+   "icon": "img/meta/0335-00.png",
    "types": [
-    "Dragon",
-    "Ice"
+    "Normal"
    ]
   },
   {
    "rank": 28,
-   "id": "0257-00",
-   "ja": "バシャーモ",
-   "name": "Blaziken",
-   "icon": "img/blaziken.webp"
-  },
-  {
-   "rank": 29,
    "id": "0094-00",
    "ja": "ゲンガー",
    "name": "Gengar",
    "icon": "img/gengar.webp"
+  },
+  {
+   "rank": 29,
+   "id": "0257-00",
+   "ja": "バシャーモ",
+   "name": "Blaziken",
+   "icon": "img/blaziken.webp"
   },
   {
    "rank": 30,
@@ -256,24 +256,24 @@
   },
   {
    "rank": 31,
-   "id": "0248-00",
-   "ja": "バンギラス",
-   "name": "Tyranitar",
-   "icon": "img/tyranitar.webp"
-  },
-  {
-   "rank": 32,
    "id": "0154-00",
    "ja": "メガニウム",
    "name": "Meganium",
    "icon": "img/meganium.webp"
   },
   {
-   "rank": 33,
+   "rank": 32,
    "id": "0303-00",
    "ja": "クチート",
    "name": "Mawile",
    "icon": "img/mawile.webp"
+  },
+  {
+   "rank": 33,
+   "id": "0248-00",
+   "ja": "バンギラス",
+   "name": "Tyranitar",
+   "icon": "img/tyranitar.webp"
   },
   {
    "rank": 34,
@@ -365,6 +365,13 @@
   },
   {
    "rank": 46,
+   "id": "0260-00",
+   "ja": "ラグラージ",
+   "name": "Swampert",
+   "icon": "img/swampert.webp"
+  },
+  {
+   "rank": 47,
    "id": "0474-00",
    "ja": "ポリゴンＺ",
    "name": null,
@@ -374,32 +381,25 @@
    ]
   },
   {
-   "rank": 47,
-   "id": "0861-00",
-   "ja": "オーロンゲ",
-   "name": "Grimmsnarl",
-   "icon": "img/grimmsnarl.webp"
-  },
-  {
    "rank": 48,
-   "id": "0260-00",
-   "ja": "ラグラージ",
-   "name": "Swampert",
-   "icon": "img/swampert.webp"
-  },
-  {
-   "rank": 49,
    "id": "0398-00",
    "ja": "ムクホーク",
    "name": "Staraptor",
    "icon": "img/staraptor.webp"
   },
   {
+   "rank": 49,
+   "id": "0861-00",
+   "ja": "オーロンゲ",
+   "name": "Grimmsnarl",
+   "icon": "img/grimmsnarl.webp"
+  },
+  {
    "rank": 50,
-   "id": "0670-05",
-   "ja": "フラエッテ:永遠",
-   "name": "Floette-Eternal",
-   "icon": "img/floette-eternal.webp"
+   "id": "0350-00",
+   "ja": "ミロカロス",
+   "name": "Milotic",
+   "icon": "img/milotic.webp"
   }
  ]
 }
