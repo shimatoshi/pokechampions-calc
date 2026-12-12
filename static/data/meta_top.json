@@ -2,8 +2,8 @@
  "source": "https://champs.pokedb.tokyo/pokemon/list?season=9&rule=0",
  "season": 9,
  "rule": "シングル",
- "updated": "2026/12/11 17:30",
- "fetched_at": "2026-12-12 01:49",
+ "updated": "2026/12/12 07:44",
+ "fetched_at": "2026-12-13 00:50",
  "pokemon": [
   {
    "rank": 1,
@@ -96,6 +96,13 @@
   },
   {
    "rank": 11,
+   "id": "0778-00",
+   "ja": "ミミッキュ",
+   "name": "Mimikyu",
+   "icon": "img/mimikyu.webp"
+  },
+  {
+   "rank": 12,
    "id": "0380-00",
    "ja": "ラティアス",
    "name": null,
@@ -104,13 +111,6 @@
     "Dragon",
     "Psychic"
    ]
-  },
-  {
-   "rank": 12,
-   "id": "0778-00",
-   "ja": "ミミッキュ",
-   "name": "Mimikyu",
-   "icon": "img/mimikyu.webp"
   },
   {
    "rank": 13,
@@ -142,17 +142,17 @@
   },
   {
    "rank": 17,
-   "id": "0472-00",
-   "ja": "グライオン",
-   "name": "Gliscor",
-   "icon": "img/gliscor.webp"
-  },
-  {
-   "rank": 18,
    "id": "0448-00",
    "ja": "ルカリオ",
    "name": "Lucario",
    "icon": "img/lucario.webp"
+  },
+  {
+   "rank": 18,
+   "id": "0472-00",
+   "ja": "グライオン",
+   "name": "Gliscor",
+   "icon": "img/gliscor.webp"
   },
   {
    "rank": 19,
@@ -215,13 +215,20 @@
   },
   {
    "rank": 26,
+   "id": "0094-00",
+   "ja": "ゲンガー",
+   "name": "Gengar",
+   "icon": "img/gengar.webp"
+  },
+  {
+   "rank": 27,
    "id": "0681-00",
    "ja": "ギルガルド",
    "name": "Aegislash",
    "icon": "img/aegislash.webp"
   },
   {
-   "rank": 27,
+   "rank": 28,
    "id": "0335-00",
    "ja": "ザングース",
    "name": null,
@@ -229,13 +236,6 @@
    "types": [
     "Normal"
    ]
-  },
-  {
-   "rank": 28,
-   "id": "0094-00",
-   "ja": "ゲンガー",
-   "name": "Gengar",
-   "icon": "img/gengar.webp"
   },
   {
    "rank": 29,
@@ -305,17 +305,17 @@
   },
   {
    "rank": 38,
-   "id": "0706-01",
-   "ja": "ヌメルゴン (ヒスイ)",
-   "name": "Goodra-Hisui",
-   "icon": "img/goodra-hisui.webp"
-  },
-  {
-   "rank": 39,
    "id": "0197-00",
    "ja": "ブラッキー",
    "name": "Umbreon",
    "icon": "img/umbreon.webp"
+  },
+  {
+   "rank": 39,
+   "id": "0706-01",
+   "ja": "ヌメルゴン (ヒスイ)",
+   "name": "Goodra-Hisui",
+   "icon": "img/goodra-hisui.webp"
   },
   {
    "rank": 40,
@@ -344,24 +344,24 @@
   },
   {
    "rank": 43,
-   "id": "0199-01",
-   "ja": "ヤドキング (ガラル)",
-   "name": "Slowking-Galar",
-   "icon": "img/slowking-galar.webp"
-  },
-  {
-   "rank": 44,
    "id": "0903-00",
    "ja": "オオニューラ",
    "name": "Sneasler",
    "icon": "img/sneasler.webp"
   },
   {
-   "rank": 45,
+   "rank": 44,
    "id": "0937-00",
    "ja": "ソウブレイズ",
    "name": "Ceruledge",
    "icon": "img/ceruledge.webp"
+  },
+  {
+   "rank": 45,
+   "id": "0199-01",
+   "ja": "ヤドキング (ガラル)",
+   "name": "Slowking-Galar",
+   "icon": "img/slowking-galar.webp"
   },
   {
    "rank": 46,
@@ -372,6 +372,13 @@
   },
   {
    "rank": 47,
+   "id": "0398-00",
+   "ja": "ムクホーク",
+   "name": "Staraptor",
+   "icon": "img/staraptor.webp"
+  },
+  {
+   "rank": 48,
    "id": "0474-00",
    "ja": "ポリゴンＺ",
    "name": null,
@@ -379,13 +386,6 @@
    "types": [
     "Normal"
    ]
-  },
-  {
-   "rank": 48,
-   "id": "0398-00",
-   "ja": "ムクホーク",
-   "name": "Staraptor",
-   "icon": "img/staraptor.webp"
   },
   {
    "rank": 49,
