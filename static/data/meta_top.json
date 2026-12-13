@@ -2,8 +2,8 @@
  "source": "https://champs.pokedb.tokyo/pokemon/list?season=9&rule=0",
  "season": 9,
  "rule": "シングル",
- "updated": "2026/12/12 07:44",
- "fetched_at": "2026-12-13 00:50",
+ "updated": "2026/12/13 11:21",
+ "fetched_at": "2026-12-13 23:43",
  "pokemon": [
   {
    "rank": 1,
@@ -43,17 +43,6 @@
   },
   {
    "rank": 5,
-   "id": "0381-00",
-   "ja": "ラティオス",
-   "name": null,
-   "icon": "img/meta/0381-00.png",
-   "types": [
-    "Dragon",
-    "Psychic"
-   ]
-  },
-  {
-   "rank": 6,
    "id": "0373-00",
    "ja": "ボーマンダ",
    "name": null,
@@ -61,6 +50,17 @@
    "types": [
     "Dragon",
     "Flying"
+   ]
+  },
+  {
+   "rank": 6,
+   "id": "0381-00",
+   "ja": "ラティオス",
+   "name": null,
+   "icon": "img/meta/0381-00.png",
+   "types": [
+    "Dragon",
+    "Psychic"
    ]
   },
   {
@@ -96,13 +96,20 @@
   },
   {
    "rank": 11,
+   "id": "1018-00",
+   "ja": "ブリジュラス",
+   "name": "Archaludon",
+   "icon": "img/archaludon.webp"
+  },
+  {
+   "rank": 12,
    "id": "0778-00",
    "ja": "ミミッキュ",
    "name": "Mimikyu",
    "icon": "img/mimikyu.webp"
   },
   {
-   "rank": 12,
+   "rank": 13,
    "id": "0380-00",
    "ja": "ラティアス",
    "name": null,
@@ -111,13 +118,6 @@
     "Dragon",
     "Psychic"
    ]
-  },
-  {
-   "rank": 13,
-   "id": "1018-00",
-   "ja": "ブリジュラス",
-   "name": "Archaludon",
-   "icon": "img/archaludon.webp"
   },
   {
    "rank": 14,
@@ -156,13 +156,6 @@
   },
   {
    "rank": 19,
-   "id": "0130-00",
-   "ja": "ギャラドス",
-   "name": "Gyarados",
-   "icon": "img/gyarados.webp"
-  },
-  {
-   "rank": 20,
    "id": "0894-00",
    "ja": "レジエレキ",
    "name": null,
@@ -170,6 +163,13 @@
    "types": [
     "Electric"
    ]
+  },
+  {
+   "rank": 20,
+   "id": "0130-00",
+   "ja": "ギャラドス",
+   "name": "Gyarados",
+   "icon": "img/gyarados.webp"
   },
   {
    "rank": 21,
@@ -180,13 +180,20 @@
   },
   {
    "rank": 22,
+   "id": "0094-00",
+   "ja": "ゲンガー",
+   "name": "Gengar",
+   "icon": "img/gengar.webp"
+  },
+  {
+   "rank": 23,
    "id": "0376-00",
    "ja": "メタグロス",
    "name": "Metagross",
    "icon": "img/metagross.webp"
   },
   {
-   "rank": 23,
+   "rank": 24,
    "id": "0815-00",
    "ja": "エースバーン",
    "name": null,
@@ -196,14 +203,14 @@
    ]
   },
   {
-   "rank": 24,
+   "rank": 25,
    "id": "0658-01",
    "ja": "ゲッコウガ:きずな",
    "name": "Greninja",
    "icon": "img/greninja.webp"
   },
   {
-   "rank": 25,
+   "rank": 26,
    "id": "0998-00",
    "ja": "セグレイブ",
    "name": null,
@@ -214,13 +221,6 @@
    ]
   },
   {
-   "rank": 26,
-   "id": "0094-00",
-   "ja": "ゲンガー",
-   "name": "Gengar",
-   "icon": "img/gengar.webp"
-  },
-  {
    "rank": 27,
    "id": "0681-00",
    "ja": "ギルガルド",
@@ -229,6 +229,16 @@
   },
   {
    "rank": 28,
+   "id": "0977-00",
+   "ja": "ヘイラッシャ",
+   "name": null,
+   "icon": "img/meta/0977-00.png",
+   "types": [
+    "Water"
+   ]
+  },
+  {
+   "rank": 29,
    "id": "0335-00",
    "ja": "ザングース",
    "name": null,
@@ -238,21 +248,11 @@
    ]
   },
   {
-   "rank": 29,
+   "rank": 30,
    "id": "0257-00",
    "ja": "バシャーモ",
    "name": "Blaziken",
    "icon": "img/blaziken.webp"
-  },
-  {
-   "rank": 30,
-   "id": "0977-00",
-   "ja": "ヘイラッシャ",
-   "name": null,
-   "icon": "img/meta/0977-00.png",
-   "types": [
-    "Water"
-   ]
   },
   {
    "rank": 31,
@@ -298,17 +298,17 @@
   },
   {
    "rank": 37,
-   "id": "0983-00",
-   "ja": "ドドゲザン",
-   "name": "Kingambit",
-   "icon": "img/kingambit.webp"
-  },
-  {
-   "rank": 38,
    "id": "0197-00",
    "ja": "ブラッキー",
    "name": "Umbreon",
    "icon": "img/umbreon.webp"
+  },
+  {
+   "rank": 38,
+   "id": "0983-00",
+   "ja": "ドドゲザン",
+   "name": "Kingambit",
+   "icon": "img/kingambit.webp"
   },
   {
    "rank": 39,
@@ -358,17 +358,17 @@
   },
   {
    "rank": 45,
-   "id": "0199-01",
-   "ja": "ヤドキング (ガラル)",
-   "name": "Slowking-Galar",
-   "icon": "img/slowking-galar.webp"
-  },
-  {
-   "rank": 46,
    "id": "0260-00",
    "ja": "ラグラージ",
    "name": "Swampert",
    "icon": "img/swampert.webp"
+  },
+  {
+   "rank": 46,
+   "id": "0199-01",
+   "ja": "ヤドキング (ガラル)",
+   "name": "Slowking-Galar",
+   "icon": "img/slowking-galar.webp"
   },
   {
    "rank": 47,
@@ -379,6 +379,13 @@
   },
   {
    "rank": 48,
+   "id": "0350-00",
+   "ja": "ミロカロス",
+   "name": "Milotic",
+   "icon": "img/milotic.webp"
+  },
+  {
+   "rank": 49,
    "id": "0474-00",
    "ja": "ポリゴンＺ",
    "name": null,
@@ -388,18 +395,11 @@
    ]
   },
   {
-   "rank": 49,
-   "id": "0861-00",
-   "ja": "オーロンゲ",
-   "name": "Grimmsnarl",
-   "icon": "img/grimmsnarl.webp"
-  },
-  {
    "rank": 50,
-   "id": "0350-00",
-   "ja": "ミロカロス",
-   "name": "Milotic",
-   "icon": "img/milotic.webp"
+   "id": "0036-00",
+   "ja": "ピクシー",
+   "name": "Clefable",
+   "icon": "img/clefable.webp"
   }
  ]
 }
