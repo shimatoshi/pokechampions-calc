@@ -2,8 +2,8 @@
  "source": "https://champs.pokedb.tokyo/pokemon/list?season=9&rule=0",
  "season": 9,
  "rule": "シングル",
- "updated": "2026/12/17 09:44",
- "fetched_at": "2026-12-17 16:31",
+ "updated": "2026/12/18 07:12",
+ "fetched_at": "2026-12-18 15:55",
  "pokemon": [
   {
    "rank": 1,
@@ -72,6 +72,13 @@
   },
   {
    "rank": 8,
+   "id": "0149-00",
+   "ja": "カイリュー",
+   "name": "Dragonite",
+   "icon": "img/dragonite.webp"
+  },
+  {
+   "rank": 9,
    "id": "0812-00",
    "ja": "ゴリランダー",
    "name": null,
@@ -79,13 +86,6 @@
    "types": [
     "Grass"
    ]
-  },
-  {
-   "rank": 9,
-   "id": "0149-00",
-   "ja": "カイリュー",
-   "name": "Dragonite",
-   "icon": "img/dragonite.webp"
   },
   {
    "rank": 10,
@@ -246,6 +246,13 @@
   },
   {
    "rank": 30,
+   "id": "0479-02",
+   "ja": "ウォッシュロトム",
+   "name": "Rotom-Wash",
+   "icon": "img/rotom-wash.webp"
+  },
+  {
+   "rank": 31,
    "id": "0335-00",
    "ja": "ザングース",
    "name": null,
@@ -253,13 +260,6 @@
    "types": [
     "Normal"
    ]
-  },
-  {
-   "rank": 31,
-   "id": "0479-02",
-   "ja": "ウォッシュロトム",
-   "name": "Rotom-Wash",
-   "icon": "img/rotom-wash.webp"
   },
   {
    "rank": 32,
@@ -333,24 +333,24 @@
   },
   {
    "rank": 42,
+   "id": "0350-00",
+   "ja": "ミロカロス",
+   "name": "Milotic",
+   "icon": "img/milotic.webp"
+  },
+  {
+   "rank": 43,
    "id": "0970-00",
    "ja": "キラフロル",
    "name": "Glimmora",
    "icon": "img/glimmora.webp"
   },
   {
-   "rank": 43,
+   "rank": 44,
    "id": "0903-00",
    "ja": "オオニューラ",
    "name": "Sneasler",
    "icon": "img/sneasler.webp"
-  },
-  {
-   "rank": 44,
-   "id": "0350-00",
-   "ja": "ミロカロス",
-   "name": "Milotic",
-   "icon": "img/milotic.webp"
   },
   {
    "rank": 45,
@@ -365,17 +365,17 @@
   },
   {
    "rank": 46,
-   "id": "0937-00",
-   "ja": "ソウブレイズ",
-   "name": "Ceruledge",
-   "icon": "img/ceruledge.webp"
-  },
-  {
-   "rank": 47,
    "id": "0036-00",
    "ja": "ピクシー",
    "name": "Clefable",
    "icon": "img/clefable.webp"
+  },
+  {
+   "rank": 47,
+   "id": "0937-00",
+   "ja": "ソウブレイズ",
+   "name": "Ceruledge",
+   "icon": "img/ceruledge.webp"
   },
   {
    "rank": 48,
