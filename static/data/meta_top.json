@@ -2,8 +2,8 @@
  "source": "https://champs.pokedb.tokyo/pokemon/list?season=9&rule=0",
  "season": 9,
  "rule": "シングル",
- "updated": "2026/12/20 13:40",
- "fetched_at": "2026-12-20 15:49",
+ "updated": "2026/12/21 07:02",
+ "fetched_at": "2026-12-21 16:35",
  "pokemon": [
   {
    "rank": 1,
@@ -163,6 +163,13 @@
   },
   {
    "rank": 20,
+   "id": "1000-00",
+   "ja": "サーフゴー",
+   "name": "Gholdengo",
+   "icon": "img/gholdengo.webp"
+  },
+  {
+   "rank": 21,
    "id": "0894-00",
    "ja": "レジエレキ",
    "name": null,
@@ -172,25 +179,18 @@
    ]
   },
   {
-   "rank": 21,
-   "id": "1000-00",
-   "ja": "サーフゴー",
-   "name": "Gholdengo",
-   "icon": "img/gholdengo.webp"
-  },
-  {
    "rank": 22,
-   "id": "0130-00",
-   "ja": "ギャラドス",
-   "name": "Gyarados",
-   "icon": "img/gyarados.webp"
-  },
-  {
-   "rank": 23,
    "id": "0376-00",
    "ja": "メタグロス",
    "name": "Metagross",
    "icon": "img/metagross.webp"
+  },
+  {
+   "rank": 23,
+   "id": "0130-00",
+   "ja": "ギャラドス",
+   "name": "Gyarados",
+   "icon": "img/gyarados.webp"
   },
   {
    "rank": 24,
@@ -333,17 +333,17 @@
   },
   {
    "rank": 42,
-   "id": "0706-01",
-   "ja": "ヌメルゴン (ヒスイ)",
-   "name": "Goodra-Hisui",
-   "icon": "img/goodra-hisui.webp"
-  },
-  {
-   "rank": 43,
    "id": "0970-00",
    "ja": "キラフロル",
    "name": "Glimmora",
    "icon": "img/glimmora.webp"
+  },
+  {
+   "rank": 43,
+   "id": "0706-01",
+   "ja": "ヌメルゴン (ヒスイ)",
+   "name": "Goodra-Hisui",
+   "icon": "img/goodra-hisui.webp"
   },
   {
    "rank": 44,
@@ -361,13 +361,6 @@
   },
   {
    "rank": 46,
-   "id": "0937-00",
-   "ja": "ソウブレイズ",
-   "name": "Ceruledge",
-   "icon": "img/ceruledge.webp"
-  },
-  {
-   "rank": 47,
    "id": "0876-00",
    "ja": "イエッサン (オス)",
    "name": null,
@@ -376,6 +369,13 @@
     "Psychic",
     "Normal"
    ]
+  },
+  {
+   "rank": 47,
+   "id": "0937-00",
+   "ja": "ソウブレイズ",
+   "name": "Ceruledge",
+   "icon": "img/ceruledge.webp"
   },
   {
    "rank": 48,
