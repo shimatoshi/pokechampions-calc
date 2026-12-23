@@ -2,8 +2,8 @@
  "source": "https://champs.pokedb.tokyo/pokemon/list?season=9&rule=0",
  "season": 9,
  "rule": "シングル",
- "updated": "2026/12/22 08:12",
- "fetched_at": "2026-12-22 16:44",
+ "updated": "2026/12/23 00:39",
+ "fetched_at": "2026-12-23 16:34",
  "pokemon": [
   {
    "rank": 1,
@@ -61,6 +61,13 @@
   },
   {
    "rank": 7,
+   "id": "1018-00",
+   "ja": "ブリジュラス",
+   "name": "Archaludon",
+   "icon": "img/archaludon.webp"
+  },
+  {
+   "rank": 8,
    "id": "0381-00",
    "ja": "ラティオス",
    "name": null,
@@ -69,13 +76,6 @@
     "Dragon",
     "Psychic"
    ]
-  },
-  {
-   "rank": 8,
-   "id": "1018-00",
-   "ja": "ブリジュラス",
-   "name": "Archaludon",
-   "icon": "img/archaludon.webp"
   },
   {
    "rank": 9,
@@ -124,6 +124,13 @@
   },
   {
    "rank": 15,
+   "id": "0006-00",
+   "ja": "リザードン",
+   "name": "Charizard",
+   "icon": "img/charizard.webp"
+  },
+  {
+   "rank": 16,
    "id": "0380-00",
    "ja": "ラティアス",
    "name": null,
@@ -132,13 +139,6 @@
     "Dragon",
     "Psychic"
    ]
-  },
-  {
-   "rank": 16,
-   "id": "0006-00",
-   "ja": "リザードン",
-   "name": "Charizard",
-   "icon": "img/charizard.webp"
   },
   {
    "rank": 17,
@@ -239,17 +239,17 @@
   },
   {
    "rank": 29,
-   "id": "0257-00",
-   "ja": "バシャーモ",
-   "name": "Blaziken",
-   "icon": "img/blaziken.webp"
-  },
-  {
-   "rank": 30,
    "id": "0479-02",
    "ja": "ウォッシュロトム",
    "name": "Rotom-Wash",
    "icon": "img/rotom-wash.webp"
+  },
+  {
+   "rank": 30,
+   "id": "0257-00",
+   "ja": "バシャーモ",
+   "name": "Blaziken",
+   "icon": "img/blaziken.webp"
   },
   {
    "rank": 31,
@@ -274,6 +274,13 @@
   },
   {
    "rank": 34,
+   "id": "0197-00",
+   "ja": "ブラッキー",
+   "name": "Umbreon",
+   "icon": "img/umbreon.webp"
+  },
+  {
+   "rank": 35,
    "id": "0335-00",
    "ja": "ザングース",
    "name": null,
@@ -281,13 +288,6 @@
    "types": [
     "Normal"
    ]
-  },
-  {
-   "rank": 35,
-   "id": "0197-00",
-   "ja": "ブラッキー",
-   "name": "Umbreon",
-   "icon": "img/umbreon.webp"
   },
   {
    "rank": 36,
@@ -361,6 +361,13 @@
   },
   {
    "rank": 46,
+   "id": "0398-00",
+   "ja": "ムクホーク",
+   "name": "Staraptor",
+   "icon": "img/staraptor.webp"
+  },
+  {
+   "rank": 47,
    "id": "0876-00",
    "ja": "イエッサン (オス)",
    "name": null,
@@ -369,13 +376,6 @@
     "Psychic",
     "Normal"
    ]
-  },
-  {
-   "rank": 47,
-   "id": "0398-00",
-   "ja": "ムクホーク",
-   "name": "Staraptor",
-   "icon": "img/staraptor.webp"
   },
   {
    "rank": 48,
