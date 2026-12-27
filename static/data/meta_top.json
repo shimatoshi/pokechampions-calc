@@ -2,8 +2,8 @@
  "source": "https://champs.pokedb.tokyo/pokemon/list?season=9&rule=0",
  "season": 9,
  "rule": "シングル",
- "updated": "2026/12/26 08:03",
- "fetched_at": "2026-12-26 16:34",
+ "updated": "2026/12/27 10:14",
+ "fetched_at": "2026-12-27 16:32",
  "pokemon": [
   {
    "rank": 1,
@@ -124,17 +124,17 @@
   },
   {
    "rank": 15,
-   "id": "0006-00",
-   "ja": "リザードン",
-   "name": "Charizard",
-   "icon": "img/charizard.webp"
-  },
-  {
-   "rank": 16,
    "id": "0902-00",
    "ja": "イダイトウ (オス)",
    "name": "Basculegion",
    "icon": "img/basculegion.webp"
+  },
+  {
+   "rank": 16,
+   "id": "0006-00",
+   "ja": "リザードン",
+   "name": "Charizard",
+   "icon": "img/charizard.webp"
   },
   {
    "rank": 17,
@@ -156,17 +156,17 @@
   },
   {
    "rank": 19,
-   "id": "0472-00",
-   "ja": "グライオン",
-   "name": "Gliscor",
-   "icon": "img/gliscor.webp"
-  },
-  {
-   "rank": 20,
    "id": "0376-00",
    "ja": "メタグロス",
    "name": "Metagross",
    "icon": "img/metagross.webp"
+  },
+  {
+   "rank": 20,
+   "id": "0472-00",
+   "ja": "グライオン",
+   "name": "Gliscor",
+   "icon": "img/gliscor.webp"
   },
   {
    "rank": 21,
@@ -260,17 +260,17 @@
   },
   {
    "rank": 32,
-   "id": "0248-00",
-   "ja": "バンギラス",
-   "name": "Tyranitar",
-   "icon": "img/tyranitar.webp"
-  },
-  {
-   "rank": 33,
    "id": "0197-00",
    "ja": "ブラッキー",
    "name": "Umbreon",
    "icon": "img/umbreon.webp"
+  },
+  {
+   "rank": 33,
+   "id": "0248-00",
+   "ja": "バンギラス",
+   "name": "Tyranitar",
+   "icon": "img/tyranitar.webp"
   },
   {
    "rank": 34,
@@ -288,6 +288,13 @@
   },
   {
    "rank": 36,
+   "id": "0038-01",
+   "ja": "キュウコン (アローラ)",
+   "name": "Ninetales-Alola",
+   "icon": "img/ninetales-alola.webp"
+  },
+  {
+   "rank": 37,
    "id": "0335-00",
    "ja": "ザングース",
    "name": null,
@@ -295,13 +302,6 @@
    "types": [
     "Normal"
    ]
-  },
-  {
-   "rank": 37,
-   "id": "0038-01",
-   "ja": "キュウコン (アローラ)",
-   "name": "Ninetales-Alola",
-   "icon": "img/ninetales-alola.webp"
   },
   {
    "rank": 38,
@@ -319,31 +319,31 @@
   },
   {
    "rank": 40,
-   "id": "0350-00",
-   "ja": "ミロカロス",
-   "name": "Milotic",
-   "icon": "img/milotic.webp"
-  },
-  {
-   "rank": 41,
    "id": "0970-00",
    "ja": "キラフロル",
    "name": "Glimmora",
    "icon": "img/glimmora.webp"
   },
   {
-   "rank": 42,
-   "id": "0212-00",
-   "ja": "ハッサム",
-   "name": "Scizor",
-   "icon": "img/scizor.webp"
+   "rank": 41,
+   "id": "0350-00",
+   "ja": "ミロカロス",
+   "name": "Milotic",
+   "icon": "img/milotic.webp"
   },
   {
-   "rank": 43,
+   "rank": 42,
    "id": "0903-00",
    "ja": "オオニューラ",
    "name": "Sneasler",
    "icon": "img/sneasler.webp"
+  },
+  {
+   "rank": 43,
+   "id": "0212-00",
+   "ja": "ハッサム",
+   "name": "Scizor",
+   "icon": "img/scizor.webp"
   },
   {
    "rank": 44,
@@ -368,13 +368,6 @@
   },
   {
    "rank": 47,
-   "id": "0937-00",
-   "ja": "ソウブレイズ",
-   "name": "Ceruledge",
-   "icon": "img/ceruledge.webp"
-  },
-  {
-   "rank": 48,
    "id": "0876-00",
    "ja": "イエッサン (オス)",
    "name": null,
@@ -383,6 +376,13 @@
     "Psychic",
     "Normal"
    ]
+  },
+  {
+   "rank": 48,
+   "id": "0937-00",
+   "ja": "ソウブレイズ",
+   "name": "Ceruledge",
+   "icon": "img/ceruledge.webp"
   },
   {
    "rank": 49,
