@@ -2,8 +2,8 @@
  "source": "https://champs.pokedb.tokyo/pokemon/list?season=9&rule=0",
  "season": 9,
  "rule": "シングル",
- "updated": "2026/12/28 09:21",
- "fetched_at": "2026-12-28 17:32",
+ "updated": "2026/12/29 09:18",
+ "fetched_at": "2026-12-29 17:38",
  "pokemon": [
   {
    "rank": 1,
@@ -100,13 +100,10 @@
   },
   {
    "rank": 12,
-   "id": "0812-00",
-   "ja": "ゴリランダー",
-   "name": null,
-   "icon": "img/meta/0812-00.png",
-   "types": [
-    "Grass"
-   ]
+   "id": "0448-00",
+   "ja": "ルカリオ",
+   "name": "Lucario",
+   "icon": "img/lucario.webp"
   },
   {
    "rank": 13,
@@ -117,10 +114,13 @@
   },
   {
    "rank": 14,
-   "id": "0448-00",
-   "ja": "ルカリオ",
-   "name": "Lucario",
-   "icon": "img/lucario.webp"
+   "id": "0812-00",
+   "ja": "ゴリランダー",
+   "name": null,
+   "icon": "img/meta/0812-00.png",
+   "types": [
+    "Grass"
+   ]
   },
   {
    "rank": 15,
@@ -281,17 +281,17 @@
   },
   {
    "rank": 35,
-   "id": "0154-00",
-   "ja": "メガニウム",
-   "name": "Meganium",
-   "icon": "img/meganium.webp"
-  },
-  {
-   "rank": 36,
    "id": "0038-01",
    "ja": "キュウコン (アローラ)",
    "name": "Ninetales-Alola",
    "icon": "img/ninetales-alola.webp"
+  },
+  {
+   "rank": 36,
+   "id": "0154-00",
+   "ja": "メガニウム",
+   "name": "Meganium",
+   "icon": "img/meganium.webp"
   },
   {
    "rank": 37,
@@ -347,24 +347,24 @@
   },
   {
    "rank": 44,
-   "id": "0706-01",
-   "ja": "ヌメルゴン (ヒスイ)",
-   "name": "Goodra-Hisui",
-   "icon": "img/goodra-hisui.webp"
-  },
-  {
-   "rank": 45,
    "id": "0398-00",
    "ja": "ムクホーク",
    "name": "Staraptor",
    "icon": "img/staraptor.webp"
   },
   {
-   "rank": 46,
+   "rank": 45,
    "id": "0036-00",
    "ja": "ピクシー",
    "name": "Clefable",
    "icon": "img/clefable.webp"
+  },
+  {
+   "rank": 46,
+   "id": "0706-01",
+   "ja": "ヌメルゴン (ヒスイ)",
+   "name": "Goodra-Hisui",
+   "icon": "img/goodra-hisui.webp"
   },
   {
    "rank": 47,
@@ -386,6 +386,13 @@
   },
   {
    "rank": 49,
+   "id": "0911-00",
+   "ja": "ラウドボーン",
+   "name": "Skeledirge",
+   "icon": "img/skeledirge.webp"
+  },
+  {
+   "rank": 50,
    "id": "0474-00",
    "ja": "ポリゴンＺ",
    "name": null,
@@ -393,13 +400,6 @@
    "types": [
     "Normal"
    ]
-  },
-  {
-   "rank": 50,
-   "id": "0911-00",
-   "ja": "ラウドボーン",
-   "name": "Skeledirge",
-   "icon": "img/skeledirge.webp"
   }
  ]
 }
