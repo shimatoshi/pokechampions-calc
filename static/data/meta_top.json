@@ -2,8 +2,8 @@
  "source": "https://champs.pokedb.tokyo/pokemon/list?season=9&rule=0",
  "season": 9,
  "rule": "シングル",
- "updated": "2026/12/29 09:18",
- "fetched_at": "2026-12-29 17:38",
+ "updated": "2026/12/30 08:29",
+ "fetched_at": "2026-12-30 17:14",
  "pokemon": [
   {
    "rank": 1,
@@ -93,17 +93,17 @@
   },
   {
    "rank": 11,
-   "id": "0778-00",
-   "ja": "ミミッキュ",
-   "name": "Mimikyu",
-   "icon": "img/mimikyu.webp"
-  },
-  {
-   "rank": 12,
    "id": "0448-00",
    "ja": "ルカリオ",
    "name": "Lucario",
    "icon": "img/lucario.webp"
+  },
+  {
+   "rank": 12,
+   "id": "0778-00",
+   "ja": "ミミッキュ",
+   "name": "Mimikyu",
+   "icon": "img/mimikyu.webp"
   },
   {
    "rank": 13,
@@ -145,6 +145,13 @@
   },
   {
    "rank": 18,
+   "id": "0376-00",
+   "ja": "メタグロス",
+   "name": "Metagross",
+   "icon": "img/metagross.webp"
+  },
+  {
+   "rank": 19,
    "id": "0380-00",
    "ja": "ラティアス",
    "name": null,
@@ -155,25 +162,18 @@
    ]
   },
   {
-   "rank": 19,
-   "id": "0376-00",
-   "ja": "メタグロス",
-   "name": "Metagross",
-   "icon": "img/metagross.webp"
-  },
-  {
    "rank": 20,
-   "id": "1000-00",
-   "ja": "サーフゴー",
-   "name": "Gholdengo",
-   "icon": "img/gholdengo.webp"
-  },
-  {
-   "rank": 21,
    "id": "0130-00",
    "ja": "ギャラドス",
    "name": "Gyarados",
    "icon": "img/gyarados.webp"
+  },
+  {
+   "rank": 21,
+   "id": "1000-00",
+   "ja": "サーフゴー",
+   "name": "Gholdengo",
+   "icon": "img/gholdengo.webp"
   },
   {
    "rank": 22,
@@ -253,17 +253,17 @@
   },
   {
    "rank": 31,
-   "id": "0257-00",
-   "ja": "バシャーモ",
-   "name": "Blaziken",
-   "icon": "img/blaziken.webp"
-  },
-  {
-   "rank": 32,
    "id": "0197-00",
    "ja": "ブラッキー",
    "name": "Umbreon",
    "icon": "img/umbreon.webp"
+  },
+  {
+   "rank": 32,
+   "id": "0257-00",
+   "ja": "バシャーモ",
+   "name": "Blaziken",
+   "icon": "img/blaziken.webp"
   },
   {
    "rank": 33,
@@ -312,31 +312,31 @@
   },
   {
    "rank": 39,
-   "id": "0983-00",
-   "ja": "ドドゲザン",
-   "name": "Kingambit",
-   "icon": "img/kingambit.webp"
-  },
-  {
-   "rank": 40,
    "id": "0970-00",
    "ja": "キラフロル",
    "name": "Glimmora",
    "icon": "img/glimmora.webp"
   },
   {
-   "rank": 41,
-   "id": "0350-00",
-   "ja": "ミロカロス",
-   "name": "Milotic",
-   "icon": "img/milotic.webp"
+   "rank": 40,
+   "id": "0983-00",
+   "ja": "ドドゲザン",
+   "name": "Kingambit",
+   "icon": "img/kingambit.webp"
   },
   {
-   "rank": 42,
+   "rank": 41,
    "id": "0903-00",
    "ja": "オオニューラ",
    "name": "Sneasler",
    "icon": "img/sneasler.webp"
+  },
+  {
+   "rank": 42,
+   "id": "0350-00",
+   "ja": "ミロカロス",
+   "name": "Milotic",
+   "icon": "img/milotic.webp"
   },
   {
    "rank": 43,
