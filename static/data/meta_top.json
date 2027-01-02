@@ -2,8 +2,8 @@
  "source": "https://champs.pokedb.tokyo/pokemon/list?season=9&rule=0",
  "season": 9,
  "rule": "シングル",
- "updated": "2026/12/31 09:14",
- "fetched_at": "2026-12-31 17:15",
+ "updated": "2027/1/1 23:16",
+ "fetched_at": "2027-01-02 17:02",
  "pokemon": [
   {
    "rank": 1,
@@ -89,6 +89,20 @@
   },
   {
    "rank": 11,
+   "id": "0778-00",
+   "ja": "ミミッキュ",
+   "name": "Mimikyu",
+   "icon": "img/mimikyu.webp"
+  },
+  {
+   "rank": 12,
+   "id": "0823-00",
+   "ja": "アーマーガア",
+   "name": "Corviknight",
+   "icon": "img/corviknight.webp"
+  },
+  {
+   "rank": 13,
    "id": "0381-00",
    "ja": "ラティオス",
    "name": null,
@@ -97,20 +111,6 @@
     "Dragon",
     "Psychic"
    ]
-  },
-  {
-   "rank": 12,
-   "id": "0778-00",
-   "ja": "ミミッキュ",
-   "name": "Mimikyu",
-   "icon": "img/mimikyu.webp"
-  },
-  {
-   "rank": 13,
-   "id": "0823-00",
-   "ja": "アーマーガア",
-   "name": "Corviknight",
-   "icon": "img/corviknight.webp"
   },
   {
    "rank": 14,
@@ -159,6 +159,13 @@
   },
   {
    "rank": 20,
+   "id": "1000-00",
+   "ja": "サーフゴー",
+   "name": "Gholdengo",
+   "icon": "img/gholdengo.webp"
+  },
+  {
+   "rank": 21,
    "id": "0380-00",
    "ja": "ラティアス",
    "name": null,
@@ -169,13 +176,6 @@
    ]
   },
   {
-   "rank": 21,
-   "id": "1000-00",
-   "ja": "サーフゴー",
-   "name": "Gholdengo",
-   "icon": "img/gholdengo.webp"
-  },
-  {
    "rank": 22,
    "id": "0472-00",
    "ja": "グライオン",
@@ -184,6 +184,13 @@
   },
   {
    "rank": 23,
+   "id": "0658-01",
+   "ja": "ゲッコウガ:きずな",
+   "name": "Greninja",
+   "icon": "img/greninja.webp"
+  },
+  {
+   "rank": 24,
    "id": "0894-00",
    "ja": "レジエレキ",
    "name": null,
@@ -191,13 +198,6 @@
    "types": [
     "Electric"
    ]
-  },
-  {
-   "rank": 24,
-   "id": "0658-01",
-   "ja": "ゲッコウガ:きずな",
-   "name": "Greninja",
-   "icon": "img/greninja.webp"
   },
   {
    "rank": 25,
@@ -246,17 +246,17 @@
   },
   {
    "rank": 30,
-   "id": "0479-01",
-   "ja": "ヒートロトム",
-   "name": "Rotom-Heat",
-   "icon": "img/rotom-heat.webp"
-  },
-  {
-   "rank": 31,
    "id": "0197-00",
    "ja": "ブラッキー",
    "name": "Umbreon",
    "icon": "img/umbreon.webp"
+  },
+  {
+   "rank": 31,
+   "id": "0479-01",
+   "ja": "ヒートロトム",
+   "name": "Rotom-Heat",
+   "icon": "img/rotom-heat.webp"
   },
   {
    "rank": 32,
@@ -379,10 +379,10 @@
   },
   {
    "rank": 48,
-   "id": "0937-00",
-   "ja": "ソウブレイズ",
-   "name": "Ceruledge",
-   "icon": "img/ceruledge.webp"
+   "id": "0887-00",
+   "ja": "ドラパルト",
+   "name": "Dragapult",
+   "icon": "img/dragapult.webp"
   },
   {
    "rank": 49,
@@ -393,10 +393,10 @@
   },
   {
    "rank": 50,
-   "id": "0887-00",
-   "ja": "ドラパルト",
-   "name": "Dragapult",
-   "icon": "img/dragapult.webp"
+   "id": "0937-00",
+   "ja": "ソウブレイズ",
+   "name": "Ceruledge",
+   "icon": "img/ceruledge.webp"
   }
  ]
 }
